@@ -80,8 +80,8 @@
   </a>
 </div>
 
-<!-- Barra de filtros silenciosa -->
-<form method="GET" action="{{ url_for('main.index') }}" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+<!-- Barra de filtros estilo macOS Finder -->
+<form method="GET" action="{{ url_for('main.index') }}" class="apple-toolbar mb-3">
   {% if acesso_global %}
   <input type="hidden" name="unidade" value="{{ unidade_ativa }}">
   {% endif %}
@@ -90,29 +90,36 @@
   {% endif %}
 
   <div class="d-flex flex-wrap align-items-center gap-2 flex-grow-1">
-    <select id="filtro-setor" name="setor" class="form-select form-select-sm" style="width: auto; min-width: 175px;" aria-label="Filtrar por setor" onchange="this.form.submit()">
+    <div class="apple-search-wrap">
+      <svg class="sf-icon apple-search-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+      </svg>
+      <input type="search" name="q" class="apple-search-input"
+             placeholder="Buscar equipamento ou identificação"
+             value="{{ termo_busca or '' }}" aria-label="Buscar termômetro" autocomplete="off">
+      {% if termo_busca %}
+      <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None, setor=setor_filtro or None, status=status_filtro or None) }}"
+         class="apple-search-clear" title="Limpar busca" aria-label="Limpar busca">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </a>
+      {% endif %}
+    </div>
+
+    <select id="filtro-setor" name="setor" class="apple-filter-select" aria-label="Filtrar por setor" onchange="this.form.submit()">
       <option value="">Todos os setores</option>
       {% for setor in setores %}
       <option value="{{ setor }}" {% if setor == setor_filtro %}selected{% endif %}>{{ setor }}</option>
       {% endfor %}
     </select>
 
-    <div class="apple-search-wrap flex-grow-1" style="max-width: 300px;">
-      <svg class="sf-icon apple-search-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="11" cy="11" r="7"/>
-        <line x1="20" y1="20" x2="16.2" y2="16.2"/>
-      </svg>
-      <input type="search" name="q" class="form-control form-control-sm"
-             placeholder="Buscar identificação ou equipamento"
-             value="{{ termo_busca or '' }}" aria-label="Buscar termômetro">
-    </div>
-
-    <button type="submit" class="btn-apple-secondary btn-sm">Buscar</button>
-
     {% if setor_filtro or termo_busca or status_filtro %}
     <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None) }}"
        class="btn-apple-ghost">
-      Limpar filtros
+      Limpar
     </a>
     {% endif %}
   </div>
