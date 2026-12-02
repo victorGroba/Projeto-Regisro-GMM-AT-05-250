@@ -1,9 +1,21 @@
 /* ==========================================================================
-   Lab Mattos — Utilitários leves de UI
+   Lab Mattos — Utilitários leves de UI (Cmd+K / Formulários)
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
-  // 1. Toggle do campo "Observação personalizada" em verificar_temperatura.html
+  // 1. Atalho global Cmd+K / Ctrl+K para focar o campo de busca no header
+  const globalSearch = document.getElementById('global-search-input');
+  if (globalSearch) {
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        globalSearch.focus();
+        globalSearch.select();
+      }
+    });
+  }
+
+  // 2. Toggle do campo "Observação personalizada" em verificar_temperatura.html
   const obsSelect = document.getElementById('observacao-select');
   const obsCustomGroup = document.getElementById('observacao-custom');
 
@@ -20,7 +32,7 @@ document.addEventListener('DOMContentLoaded', function () {
     syncObsCustom();
   }
 
-  // 2. Toggle visual do campo "Unidade" quando "Admin Global" está marcado (cadastrar_usuario.html)
+  // 3. Toggle visual do campo "Unidade" quando "Admin Global" está marcado (cadastrar_usuario.html)
   const globalCheck = document.getElementById('acesso-global-check');
   const adminCheck = document.getElementById('is-admin-check');
   const unidadeGroup = document.getElementById('usuario-unidade-group');
@@ -37,7 +49,7 @@ document.addEventListener('DOMContentLoaded', function () {
     syncGlobal();
   }
 
-  // 3. Normalização de vírgula -> ponto em campos numéricos de temperatura (teclados PT-BR mobile)
+  // 4. Normalização de vírgula -> ponto em campos numéricos de temperatura (teclados PT-BR mobile)
   document.querySelectorAll('input[data-decimal="true"]').forEach(function (input) {
     input.addEventListener('input', function () {
       if (this.value.includes(',')) {

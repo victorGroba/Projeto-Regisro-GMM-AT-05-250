@@ -1,36 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Redefinir Senha — Controle Térmico{% endblock %}
+{% block title %}Redefinir Senha — Lab Mattos{% endblock %}
 
-{% block page_title %}
-<div class="topbar-breadcrumb">
-  <a href="{{ url_for('main.listar_usuarios') }}">Usuários</a>
-  <span>/</span>
-  <span class="current">Redefinir senha</span>
-</div>
-{% endblock %}
-
-{% block topbar_actions %}
-<a href="{{ url_for('main.listar_usuarios') }}" class="btn-pro-outline btn-compact">
-  <svg class="pro-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-    <polyline points="15 18 9 12 15 6"/>
-  </svg>
-  <span>Voltar</span>
-</a>
+{% block breadcrumb %}
+<a href="{{ url_for('main.listar_usuarios') }}">Usuários</a>
+<span class="sep">&gt;</span>
+<span class="current">Redefinir senha</span>
 {% endblock %}
 
 {% block content %}
-<div class="pro-form-card" style="max-width: 480px;">
-  <div class="mb-4">
-    <h2 class="h5 pro-title mb-1">Redefinir senha</h2>
-    <div class="d-flex align-items-center gap-2 flex-wrap">
-      <span class="small text-ink-2">Usuário <strong class="text-ink-1">{{ usuario.username }}</strong></span>
-      {% if usuario.acesso_global %}
-        <span class="unit-mini-badge">Todas</span>
-      {% elif usuario.unidade %}
-        <span class="unit-mini-badge">{{ usuario.unidade }}</span>
-      {% endif %}
+<div class="lm-form-card" style="max-width: 480px;">
+  <div class="d-flex justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <h1 class="lm-h1 mb-1">Redefinir senha</h1>
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <span class="lm-subtitle">Usuário <strong class="text-lm-1">{{ usuario.username }}</strong></span>
+        {% if usuario.acesso_global %}
+          <span class="lm-unit-tag">Todas</span>
+        {% elif usuario.unidade %}
+          <span class="lm-unit-tag">{{ usuario.unidade }}</span>
+        {% endif %}
+      </div>
     </div>
+    <a href="{{ url_for('main.listar_usuarios') }}" class="btn-lm-outline btn-sm-lm">
+      <svg class="lm-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Voltar</span>
+    </a>
   </div>
 
   <form method="POST" novalidate>
@@ -53,8 +50,8 @@
     </div>
 
     <div class="d-flex justify-content-end gap-2 pt-3 border-top">
-      <a href="{{ url_for('main.listar_usuarios') }}" class="btn-pro-outline">Cancelar</a>
-      {{ form.submit(class="btn-pro-primary px-4") }}
+      <a href="{{ url_for('main.listar_usuarios') }}" class="btn-lm-outline">Cancelar</a>
+      {{ form.submit(class="btn-lm-primary px-4") }}
     </div>
   </form>
 </div>

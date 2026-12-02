@@ -1,37 +1,39 @@
 {% extends 'base.html' %}
 
-{% block title %}Usuários — Controle Térmico{% endblock %}
+{% block title %}Usuários — Lab Mattos{% endblock %}
 
-{% block page_title %}
-<h1 class="topbar-title">Usuários</h1>
-{% endblock %}
-
-{% block topbar_actions %}
-<a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-pro-primary btn-compact">
-  <svg class="pro-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
-    <line x1="12" y1="5" x2="12" y2="19"/>
-    <line x1="5" y1="12" x2="19" y2="12"/>
-  </svg>
-  <span>Novo usuário</span>
-</a>
+{% block breadcrumb %}
+<span class="current">Usuários</span>
 {% endblock %}
 
 {% block content %}
-<section class="pro-card overflow-hidden">
-  <div class="table-toolbar">
-    <div>
-      <div class="fw-semibold text-ink-1">Contas cadastradas</div>
-      <div class="small text-ink-3">Gerencie acessos por unidade e redefinições de senha.</div>
-    </div>
-    <div class="small text-ink-3 tabular-nums fw-medium">
-      {{ usuarios|length }} {{ 'usuário' if usuarios|length == 1 else 'usuários' }}
-    </div>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+  <div>
+    <h1 class="lm-h1 mb-1">Usuários</h1>
+    <p class="lm-subtitle mb-0">Gerenciamento de acessos por unidade e redefinição de senhas.</p>
   </div>
+  <div class="d-flex align-items-center gap-2">
+    <a href="{{ url_for('main.index') }}" class="btn-lm-outline">
+      <svg class="lm-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Voltar</span>
+    </a>
+    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-lm-primary">
+      <svg class="lm-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      <span>Novo Usuário</span>
+    </a>
+  </div>
+</div>
 
+<section class="lm-card overflow-hidden">
   {% if usuarios %}
   <!-- Tabela Desktop -->
   <div class="table-responsive d-none d-md-block">
-    <table class="pro-table">
+    <table class="lm-table">
       <thead>
         <tr>
           <th>ID</th>
@@ -44,22 +46,22 @@
       <tbody>
         {% for u in usuarios %}
         <tr>
-          <td class="text-ink-3 tabular-nums">#{{ u.id }}</td>
-          <td class="fw-semibold text-ink-1">{{ u.username }}</td>
+          <td class="text-lm-2 tabular-nums">#{{ u.id }}</td>
+          <td class="fw-semibold text-lm-1">{{ u.username }}</td>
           <td>
             {% if u.acesso_global %}
-              <span class="unit-mini-badge">Todas (RJ e SP)</span>
+              <span class="lm-unit-tag">Todas (RJ e SP)</span>
             {% elif u.unidade %}
-              <span class="unit-mini-badge">{{ u.unidade }}</span>
+              <span class="lm-unit-tag">{{ u.unidade }}</span>
             {% else %}
-              <span class="text-ink-3">—</span>
+              <span class="text-lm-2">—</span>
             {% endif %}
           </td>
           <td>
-            <span class="id-mono-badge" style="font-family: var(--font-sans); font-size: 12px; font-weight: 500;">{{ u.perfil_label }}</span>
+            <span class="lm-id-code" style="font-family: var(--font-inter); font-size: 12px; font-weight: 500;">{{ u.perfil_label }}</span>
           </td>
           <td class="text-end">
-            <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-pro-outline btn-compact">
+            <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-lm-outline btn-sm-lm">
               Redefinir senha
             </a>
           </td>
@@ -72,20 +74,20 @@
   <!-- Lista Mobile -->
   <div class="d-md-none">
     {% for u in usuarios %}
-    <div class="mobile-list-row">
+    <div class="lm-mobile-row">
       <div class="d-flex justify-content-between align-items-start gap-2">
         <div>
-          <div class="fw-semibold text-ink-1">{{ u.username }}</div>
-          <div class="small text-ink-3 mt-1">{{ u.perfil_label }}</div>
+          <div class="fw-semibold text-lm-1">{{ u.username }}</div>
+          <div class="small text-lm-2 mt-1">{{ u.perfil_label }}</div>
         </div>
         {% if u.acesso_global %}
-          <span class="unit-mini-badge">Todas</span>
+          <span class="lm-unit-tag">Todas</span>
         {% elif u.unidade %}
-          <span class="unit-mini-badge">{{ u.unidade }}</span>
+          <span class="lm-unit-tag">{{ u.unidade }}</span>
         {% endif %}
       </div>
-      <div class="mobile-row-actions">
-        <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-pro-outline btn-compact w-100">
+      <div class="lm-mobile-actions">
+        <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-lm-outline btn-sm-lm w-100">
           Redefinir senha
         </a>
       </div>
@@ -93,10 +95,10 @@
     {% endfor %}
   </div>
   {% else %}
-  <div class="pro-empty">
-    <div class="pro-empty-title">Nenhum usuário encontrado</div>
+  <div class="lm-empty">
+    <div class="lm-empty-title">Nenhum usuário encontrado</div>
     <p class="small mb-3">Cadastre o primeiro usuário para liberar acesso à unidade.</p>
-    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-pro-primary btn-compact">Novo usuário</a>
+    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-lm-primary btn-sm-lm">Novo Usuário</a>
   </div>
   {% endif %}
 </section>

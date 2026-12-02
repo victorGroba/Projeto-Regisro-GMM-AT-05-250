@@ -1,37 +1,41 @@
 {% extends 'base.html' %}
 
-{% block title %}Entrar — Controle Térmico{% endblock %}
+{% block title %}Entrar — Lab Mattos{% endblock %}
 
 {% block body_shell %}
-<div class="login-shell">
-  <header class="login-navy-band">
+<div class="lm-login-shell">
+  <header class="lm-login-header">
     <div class="d-flex align-items-center gap-3">
-      <span class="sb-logo-box">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Mattos & Mattos">
+      <span class="lm-brand-mark" aria-hidden="true">
+        <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+          <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+        </svg>
       </span>
       <div>
-        <div class="sb-brand-title">Controle Térmico</div>
-        <div class="sb-brand-sub">Lab Mattos · SGQ</div>
+        <div class="lm-brand-name">
+          <span class="lm-brand-lab">Lab</span> <span class="lm-brand-mattos">Mattos</span>
+        </div>
+        <div class="lm-brand-sub">Controle Térmico · SGQ</div>
       </div>
     </div>
-    <span class="small" style="color: var(--sb-ink-2); font-size: 0.75rem;">MM-05-AT-250 · Rev. 03</span>
+    <span style="color: var(--lm-sb-muted); font-size: 12px;">MM-05-AT-250 · Rev. 03</span>
   </header>
 
-  <main class="login-main">
-    <div class="login-card">
+  <main class="lm-login-main">
+    <div class="lm-login-card">
       <div class="mb-4">
-        <h1 class="h4 pro-title mb-1">Acesso ao sistema</h1>
-        <p class="text-ink-2 small mb-0">Informe seu usuário e senha para continuar.</p>
+        <h1 class="lm-h1 mb-1">Acesso ao sistema</h1>
+        <p class="lm-subtitle mb-0">Informe seu usuário e senha para continuar.</p>
       </div>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           <div class="mb-3">
             {% for category, message in messages %}
-              {% set dot_cls = 'dot-ok' if category == 'success' else ('dot-warn' if category == 'warning' else ('dot-danger' if category in ('danger', 'error') else 'dot-all')) %}
-              <div class="alert pro-alert alert-dismissible fade show mb-2 py-2" role="alert">
+              {% set dot_cls = 'lm-dot-ok' if category == 'success' else ('lm-dot-warn' if category == 'warning' else ('lm-dot-danger' if category in ('danger', 'error') else 'lm-dot-teal')) %}
+              <div class="alert lm-flash alert-dismissible fade show mb-2 py-2" role="alert">
                 <div class="d-flex align-items-center gap-2">
-                  <span class="dot-7 {{ dot_cls }}" aria-hidden="true"></span>
+                  <span class="lm-dot {{ dot_cls }}" aria-hidden="true"></span>
                   <span>{{ message }}</span>
                 </div>
                 <button type="button" class="btn-close position-static p-1 ms-2" style="font-size: 0.65rem;" data-bs-dismiss="alert" aria-label="Fechar"></button>
@@ -61,11 +65,11 @@
         </div>
 
         <div class="d-grid">
-          {{ form.submit(class="btn-pro-primary py-2") }}
+          {{ form.submit(class="btn-lm-primary py-2") }}
         </div>
       </form>
 
-      <p class="text-center text-ink-3 small mt-4 mb-0">
+      <p class="text-center text-lm-2 small mt-4 mb-0">
         Precisa de acesso? Solicite o cadastro a um administrador da sua unidade.
       </p>
     </div>

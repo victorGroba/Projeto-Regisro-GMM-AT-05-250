@@ -2,57 +2,74 @@
 
 {% block title %}{{ 'Editar Verificação' if editar else 'Verificar Temperatura' }} — {{ termometro.identificacao }}{% endblock %}
 
-{% block page_title %}
-<div class="topbar-breadcrumb">
-  <a href="{{ url_for('main.index') }}">Termômetros</a>
-  <span>/</span>
-  <span class="current">{{ 'Editar verificação' if editar else 'Verificar temperatura' }}</span>
-</div>
-{% endblock %}
-
-{% block topbar_actions %}
-<a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}" class="btn-pro-outline btn-compact">
-  <svg class="pro-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
-    <polyline points="15 18 9 12 15 6"/>
-  </svg>
-  <span>Voltar</span>
-</a>
+{% block breadcrumb %}
+<a href="{{ url_for('main.index') }}">Termômetros</a>
+<span class="sep">&gt;</span>
+<span class="current">{{ 'Editar verificação' if editar else 'Verificar temperatura' }}</span>
 {% endblock %}
 
 {% block content %}
-<div class="pro-form-card">
+<div class="lm-form-card">
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="lm-h1 mb-0">{{ 'Editar verificação' if editar else 'Verificar temperatura' }}</h1>
+    <a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}" class="btn-lm-outline btn-sm-lm">
+      <svg class="lm-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Voltar</span>
+    </a>
+  </div>
+
   <!-- Contexto do equipamento -->
-  <div class="pro-context-box">
+  <div class="lm-context-box">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-      <span class="id-mono-badge">{{ termometro.identificacao }}</span>
-      <span class="unit-mini-badge">{{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</span>
+      <span class="lm-id-code">{{ termometro.identificacao }}</span>
+      <span class="lm-unit-tag">{{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</span>
     </div>
-    <div class="pro-context-grid">
-      <div><span class="text-ink-3">Setor:</span> <span class="fw-semibold text-ink-1">{{ termometro.setor }}</span></div>
-      <div><span class="text-ink-3">Equipamento:</span> <span class="fw-semibold text-ink-1">{{ termometro.equipamento }}</span></div>
+    <div class="lm-context-grid">
+      <div><span class="text-lm-2">Setor:</span> <strong class="text-lm-1">{{ termometro.setor }}</strong></div>
+      <div><span class="text-lm-2">Equipamento:</span> <strong class="text-lm-1">{{ termometro.equipamento }}</strong></div>
       {% if termometro.especificacao %}
-      <div><span class="text-ink-3">Especificação:</span> <span class="fw-semibold text-ink-1">{{ termometro.especificacao }}</span></div>
+      <div><span class="text-lm-2">Especificação:</span> <strong class="text-lm-1">{{ termometro.especificacao }}</strong></div>
       {% endif %}
       {% if termometro.padrao_identificacao %}
-      <div><span class="text-ink-3">Padrão:</span> <span class="fw-semibold text-ink-1">{{ termometro.padrao_identificacao }}</span></div>
+      <div><span class="text-lm-2">Padrão:</span> <strong class="text-lm-1">{{ termometro.padrao_identificacao }}</strong></div>
       {% endif %}
     </div>
   </div>
 
   {% if editar %}
-  <div class="pro-callout pro-callout-info">
-    <span class="dot-7 dot-all mt-1" aria-hidden="true"></span>
-    <span>Você está editando uma verificação já registrada no histórico.</span>
+  <div class="lm-banner lm-banner-info mb-3">
+    <div class="lm-banner-body">
+      <svg class="lm-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <span>Você está editando uma verificação já registrada no histórico.</span>
+    </div>
   </div>
   {% elif exigir_maxmin %}
-  <div class="pro-callout pro-callout-warn">
-    <span class="dot-7 dot-warn mt-1" aria-hidden="true"></span>
-    <span><strong>2ª leitura do dia:</strong> a temperatura atual já foi registrada hoje. Informe a <strong>Máxima</strong> e a <strong>Mínima</strong> para concluir o registro.</span>
+  <div class="lm-banner lm-banner-warn mb-3">
+    <div class="lm-banner-body">
+      <svg class="lm-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span><strong>2ª leitura do dia:</strong> informe a <strong>Máxima</strong> e a <strong>Mínima</strong> para concluir o registro de hoje.</span>
+    </div>
   </div>
   {% else %}
-  <div class="pro-callout">
-    <span class="dot-7 dot-all mt-1" aria-hidden="true"></span>
-    <span><strong>1ª leitura do dia:</strong> informe a temperatura atual. Máxima e Mínima podem ser completadas no fim do turno.</span>
+  <div class="lm-banner lm-banner-info mb-3">
+    <div class="lm-banner-body">
+      <svg class="lm-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <span><strong>1ª leitura do dia:</strong> informe a temperatura atual. Máxima e Mínima podem ser completadas no fim do turno.</span>
+    </div>
   </div>
   {% endif %}
 
@@ -140,12 +157,12 @@
 
     <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4 pt-3 border-top">
       <a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}"
-         class="btn-pro-outline">Cancelar</a>
-      <button type="submit" class="btn-pro-primary px-4 py-2">
+         class="btn-lm-outline">Cancelar</a>
+      <button type="submit" class="btn-lm-primary px-4 py-2">
         {% if editar %}
           Salvar alterações
         {% elif exigir_maxmin %}
-          Concluir com máx/mín
+          Concluir com Máx/Mín
         {% else %}
           {{ form.submit.label.text }}
         {% endif %}
