@@ -3,46 +3,54 @@
 {% block title %}{{ 'Editar Verificação' if editar else 'Verificar Temperatura' }} — {{ termometro.identificacao }}{% endblock %}
 
 {% block content %}
-<div class="lab-form-card">
-  <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 fw-bold mb-0">
-      {{ 'Editar Verificação' if editar else 'Verificar Temperatura' }}
+<div class="apple-form-card">
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h4 apple-title mb-0">
+      {{ 'Editar verificação' if editar else 'Verificar temperatura' }}
     </h1>
     <a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}"
-       class="btn btn-outline-secondary btn-sm">← Voltar</a>
+       class="btn-apple-ghost">
+      <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Voltar</span>
+    </a>
   </div>
 
-  <!-- Contexto do equipamento (confirmação visual pós-QR Code) -->
-  <div class="equip-context-box">
+  <!-- Contexto do equipamento -->
+  <div class="apple-context-box">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-      <span class="fw-bold fs-6 text-primary tabular-nums">{{ termometro.identificacao }}</span>
-      <span class="badge-unit badge-unit-{{ (termometro.unidade or 'rj')|lower }}">
-        {{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}
+      <span class="fw-semibold fs-6 text-ink tabular-nums">{{ termometro.identificacao }}</span>
+      <span class="apple-unit-tag">
+        <strong>{{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</strong>
       </span>
     </div>
-    <div class="equip-context-grid">
-      <div><span class="text-secondary">Setor:</span> <strong>{{ termometro.setor }}</strong></div>
-      <div><span class="text-secondary">Equipamento:</span> <strong>{{ termometro.equipamento }}</strong></div>
+    <div class="apple-context-grid">
+      <div><span class="text-ink-3">Setor:</span> <span class="fw-medium text-ink">{{ termometro.setor }}</span></div>
+      <div><span class="text-ink-3">Equipamento:</span> <span class="fw-medium text-ink">{{ termometro.equipamento }}</span></div>
       {% if termometro.especificacao %}
-      <div class="grid-col-span-2"><span class="text-secondary">Especificação:</span> <strong>{{ termometro.especificacao }}</strong></div>
+      <div><span class="text-ink-3">Especificação:</span> <span class="fw-medium text-ink">{{ termometro.especificacao }}</span></div>
       {% endif %}
       {% if termometro.padrao_identificacao %}
-      <div><span class="text-secondary">Padrão:</span> <strong>{{ termometro.padrao_identificacao }}</strong></div>
+      <div><span class="text-ink-3">Padrão:</span> <span class="fw-medium text-ink">{{ termometro.padrao_identificacao }}</span></div>
       {% endif %}
     </div>
   </div>
 
   {% if editar %}
-  <div class="alert alert-info py-2 px-3 small mb-3">
-    Você está editando uma verificação já registrada no histórico.
+  <div class="apple-callout apple-callout-info">
+    <span class="status-dot status-dot-total mt-1" aria-hidden="true"></span>
+    <span>Você está editando uma verificação já registrada no histórico.</span>
   </div>
   {% elif exigir_maxmin %}
-  <div class="alert alert-warning py-2 px-3 small mb-3">
-    <strong>2ª leitura do dia:</strong> a temperatura atual já foi registrada hoje. Informe a <strong>Máxima</strong> e a <strong>Mínima</strong> para concluir o registro.
+  <div class="apple-callout apple-callout-warn">
+    <span class="status-dot status-dot-warn mt-1" aria-hidden="true"></span>
+    <span><strong>2ª leitura do dia:</strong> a temperatura atual já foi registrada hoje. Informe a <strong>Máxima</strong> e a <strong>Mínima</strong> para concluir o registro.</span>
   </div>
   {% else %}
-  <div class="alert alert-light border py-2 px-3 small text-secondary mb-3">
-    <strong>1ª leitura do dia:</strong> informe a temperatura atual. Máxima e Mínima são opcionais agora e podem ser completadas no fim do turno.
+  <div class="apple-callout">
+    <span class="status-dot status-dot-total mt-1" aria-hidden="true"></span>
+    <span><strong>1ª leitura do dia:</strong> informe a temperatura atual. Máxima e Mínima podem ser completadas no fim do turno.</span>
   </div>
   {% endif %}
 
@@ -128,14 +136,14 @@
       {% endfor %}
     </div>
 
-    <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4">
+    <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4 pt-2">
       <a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}"
-         class="btn btn-outline-secondary">Cancelar</a>
-      <button type="submit" class="btn btn-lab-primary px-4 py-2">
+         class="btn-apple-secondary">Cancelar</a>
+      <button type="submit" class="btn-apple-primary px-4 py-2">
         {% if editar %}
-          Salvar Alterações
+          Salvar alterações
         {% elif exigir_maxmin %}
-          Concluir com Máx/Mín
+          Concluir com máx/mín
         {% else %}
           {{ form.submit.label.text }}
         {% endif %}

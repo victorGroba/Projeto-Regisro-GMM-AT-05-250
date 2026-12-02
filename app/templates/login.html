@@ -3,11 +3,11 @@
 {% block title %}Entrar — Controle de Temperatura{% endblock %}
 
 {% block content %}
-<div class="lab-auth-card">
+<div class="apple-auth-card">
   <div class="text-center mb-4">
-    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo Lab Mattos" style="max-height: 64px; width: auto;" class="mb-3">
-    <h1 class="h4 fw-bold mb-1">Acesso ao Sistema</h1>
-    <p class="text-secondary small mb-0">Informe seu usuário e senha para registrar ou consultar temperaturas.</p>
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Lab Mattos" style="max-height: 52px; width: auto;" class="mb-3">
+    <h1 class="h4 apple-title mb-1">Entrar</h1>
+    <p class="text-ink-2 small mb-0">Acesse com seu usuário para registrar ou consultar temperaturas.</p>
   </div>
 
   <form method="POST" novalidate>
@@ -30,11 +30,11 @@
     </div>
 
     <div class="d-grid">
-      {{ form.submit(class="btn btn-lab-primary py-2") }}
+      {{ form.submit(class="btn-apple-primary py-2") }}
     </div>
   </form>
 
-  <p class="text-center text-secondary small mt-4 mb-0">
+  <p class="text-center text-ink-3 small mt-4 mb-0">
     Precisa de acesso? Solicite o cadastro a um administrador da sua unidade.
   </p>
 </div>

@@ -1,483 +1,783 @@
 /* ==========================================================================
-   Lab Mattos — Sistema de Controle de Temperatura (SGQ MM-05-AT-250)
-   Design System Clínico sobre Bootstrap 5.3
+   Lab Mattos — Controle de Temperatura
+   Apple Human Interface Guidelines (macOS Sequoia / iOS 18 / Apple Health)
    ========================================================================== */
 
 :root {
-  --lab-blue: #0047AB;
-  --lab-blue-dark: #003580;
-  --lab-blue-soft: #EEF4FC;
-  --lab-bg: #F4F6F9;
-  --lab-surface: #FFFFFF;
-  --lab-border: #DCE3EC;
-  --lab-border-strong: #C5D0DF;
-  --lab-ink: #0F172A;
-  --lab-muted: #475569;
-  --lab-subtle: #64748B;
+  /* Palette */
+  --apple-canvas: #F5F5F7;
+  --apple-surface: #FFFFFF;
+  --apple-surface-subtle: #FAFAFC;
+  --apple-ink: #1D1D1F;
+  --apple-ink-secondary: #6E6E73;
+  --apple-ink-tertiary: #86868B;
 
-  /* Status semânticos */
-  --status-ok-bg: #DCFCE7;
-  --status-ok-ink: #166534;
-  --status-ok-border: #86EFAC;
+  /* Accent */
+  --apple-blue: #0071E3;
+  --apple-blue-hover: #0077ED;
+  --apple-blue-tint: rgba(0, 113, 227, 0.10);
+  --apple-blue-ring: rgba(0, 113, 227, 0.20);
 
-  --status-warn-bg: #FEF3C7;
-  --status-warn-ink: #92400E;
-  --status-warn-border: #FCD34D;
+  /* Semantic Indicators (7px dots & subtle tints) */
+  --apple-green: #34C759;
+  --apple-amber: #FF9F0A;
+  --apple-red: #FF3B30;
+  --apple-red-tint: rgba(255, 59, 48, 0.08);
 
-  --status-danger-bg: #FEE2E2;
-  --status-danger-ink: #991B1B;
-  --status-danger-border: #FCA5A5;
+  /* Hairlines & Surfaces */
+  --hairline: rgba(0, 0, 0, 0.06);
+  --hairline-row: rgba(0, 0, 0, 0.05);
+  --hairline-input: rgba(0, 0, 0, 0.12);
+  --hairline-input-hover: rgba(0, 0, 0, 0.22);
+  --segment-track: rgba(118, 118, 128, 0.12);
+  --hover-subtle: rgba(0, 0, 0, 0.018);
+  --ghost-hover: rgba(0, 0, 0, 0.045);
 
-  /* Unidades */
-  --unit-rj-bg: #E0F2FE;
-  --unit-rj-ink: #0369A1;
-  --unit-sp-bg: #E0E7FF;
-  --unit-sp-ink: #3730A3;
-
-  --radius-sm: 6px;
+  /* Radii & Shadows */
+  --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -14px rgba(0, 0, 0, 0.08);
+  --shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --shadow-sheet: 0 2px 6px rgba(0, 0, 0, 0.03), 0 18px 40px -20px rgba(0, 0, 0, 0.10);
+
+  --font-sf: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter', system-ui, sans-serif;
 }
 
 /* Base */
 html, body {
   min-height: 100%;
-  background-color: var(--lab-bg);
-  color: var(--lab-ink);
-  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--apple-canvas);
+  color: var(--apple-ink);
+  font-family: var(--font-sf);
+  font-size: 14px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .apple-title {
+  color: var(--apple-ink);
+  letter-spacing: -0.025em;
+  font-weight: 600;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Foco acessível */
+.text-ink { color: var(--apple-ink); }
+.text-ink-2 { color: var(--apple-ink-secondary); }
+.text-ink-3 { color: var(--apple-ink-tertiary); }
+
+/* Accessible focus */
 :focus-visible {
-  outline: 2px solid var(--lab-blue);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: 0 0 0 3.5px var(--apple-blue-ring);
+}
+
+/* Minimal inline SVG icons (SF Symbols style) */
+.sf-icon {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+  vertical-align: -2px;
+}
+
+.sf-icon-16 {
+  width: 16px;
+  height: 16px;
 }
 
 /* ==========================================================================
-   Navbar e Faixa SGQ
+   Translucent macOS Top Bar (~56px)
    ========================================================================== */
-.lab-navbar {
-  background-color: var(--lab-surface);
-  border-bottom: 1px solid var(--lab-border);
-  box-shadow: var(--shadow-sm);
-  padding-top: 0.6rem;
-  padding-bottom: 0.6rem;
+.apple-navbar {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--hairline);
+  min-height: 56px;
+  padding: 0.45rem 0;
+  z-index: 1030;
 }
 
-.lab-navbar .navbar-brand {
+.apple-navbar .navbar-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
-  font-weight: 700;
-  color: var(--lab-ink);
-  letter-spacing: -0.01em;
+  gap: 0.6rem;
+  font-size: 0.96rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--apple-ink);
+  padding: 0;
 }
 
-.lab-navbar .navbar-brand img {
-  height: 32px;
+.apple-navbar .navbar-brand img {
+  height: 26px;
   width: auto;
   object-fit: contain;
 }
 
-.lab-brand-sub {
-  display: block;
-  font-size: 0.72rem;
+.apple-nav-link {
+  color: var(--apple-ink-secondary);
+  font-size: 0.875rem;
   font-weight: 500;
-  color: var(--lab-subtle);
-  line-height: 1.1;
+  padding: 0.35rem 0.7rem !important;
+  border-radius: var(--radius-sm);
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
-.lab-sgq-bar {
-  background-color: var(--lab-blue-soft);
-  border-bottom: 1px solid #D6E4F7;
-  color: var(--lab-blue-dark);
-  font-size: 0.78rem;
-  padding: 0.4rem 0;
+.apple-nav-link:hover {
+  color: var(--apple-ink);
+  background-color: var(--ghost-hover);
 }
 
-.lab-sgq-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem 1.25rem;
-}
-
-.lab-sgq-items {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  color: var(--lab-muted);
-}
-
-.lab-sgq-items strong {
-  color: var(--lab-ink);
+.apple-nav-link.active {
+  color: var(--apple-ink);
   font-weight: 600;
+  background-color: rgba(0, 0, 0, 0.045);
+}
+
+.navbar-toggler {
+  border: 1px solid var(--hairline-input);
+  border-radius: var(--radius-sm);
+  padding: 0.3rem 0.5rem;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 3.5px var(--apple-blue-ring);
 }
 
 /* ==========================================================================
-   Badges de Unidade & Status
+   macOS Segmented Control (Unidade)
    ========================================================================== */
-.badge-unit {
+.apple-segmented {
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 700;
-  padding: 0.25rem 0.6rem;
-  border-radius: 999px;
-  letter-spacing: 0.02em;
+  background-color: var(--segment-track);
+  padding: 2.5px;
+  border-radius: 9px;
+  gap: 2px;
+}
+
+.apple-segmented a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.26rem 0.72rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--apple-ink-secondary);
+  text-decoration: none;
+  border-radius: 6.5px;
+  transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
+  line-height: 1.25;
 }
 
-.badge-unit-rj {
-  background-color: var(--unit-rj-bg);
-  color: var(--unit-rj-ink);
+.apple-segmented a:hover {
+  color: var(--apple-ink);
 }
 
-.badge-unit-sp {
-  background-color: var(--unit-sp-bg);
-  color: var(--unit-sp-ink);
+.apple-segmented a.active {
+  background-color: var(--apple-surface);
+  color: var(--apple-ink);
+  font-weight: 600;
+  box-shadow: var(--shadow-thumb);
 }
 
-.badge-unit-all {
-  background-color: #E2E8F0;
-  color: #334155;
-}
-
-.status-pill {
+/* Subtle unit & profile tags */
+.apple-unit-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.78rem;
-  font-weight: 600;
-  padding: 0.25rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid transparent;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--apple-ink-secondary);
+  background-color: rgba(118, 118, 128, 0.10);
+  padding: 0.22rem 0.6rem;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 
-.status-pill-ok {
-  background-color: var(--status-ok-bg);
-  color: var(--status-ok-ink);
-  border-color: var(--status-ok-border);
+.apple-unit-tag strong {
+  color: var(--apple-ink);
+  font-weight: 600;
 }
 
-.status-pill-warn {
-  background-color: var(--status-warn-bg);
-  color: var(--status-warn-ink);
-  border-color: var(--status-warn-border);
-}
-
-.status-pill-danger {
-  background-color: var(--status-danger-bg);
-  color: var(--status-danger-ink);
-  border-color: var(--status-danger-border);
-}
-
-/* ==========================================================================
-   Seletor de Unidade (Segmented Control)
-   ========================================================================== */
-.unit-segmented {
+.apple-role-tag {
   display: inline-flex;
-  background-color: #E9EEF5;
-  padding: 3px;
-  border-radius: var(--radius-md);
-  gap: 3px;
-}
-
-.unit-segmented .unit-seg-btn {
-  border: none;
-  background: transparent;
-  color: var(--lab-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-  padding: 0.35rem 0.75rem;
-  border-radius: 7px;
-  text-decoration: none;
-  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--apple-ink-secondary);
+  background-color: rgba(0, 0, 0, 0.045);
+  padding: 0.15rem 0.5rem;
+  border-radius: var(--radius-pill);
   white-space: nowrap;
 }
 
-.unit-segmented .unit-seg-btn:hover {
-  color: var(--lab-ink);
-}
-
-.unit-segmented .unit-seg-btn.active {
-  background-color: var(--lab-surface);
-  color: var(--lab-blue);
-  box-shadow: var(--shadow-sm);
-}
-
 /* ==========================================================================
-   Cards de KPI clicáveis (index.html)
+   Unified Segmented Summary Bar (Replaces AI SaaS KPI Cards)
    ========================================================================== */
-.kpi-grid {
+.apple-summary-bar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.85rem;
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
   margin-bottom: 1.25rem;
 }
 
-.kpi-card {
+.apple-summary-cell {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: var(--lab-surface);
-  border: 1px solid var(--lab-border);
-  border-radius: var(--radius-md);
-  padding: 0.9rem 1.05rem;
+  padding: 0.95rem 1.2rem;
   text-decoration: none;
-  color: var(--lab-ink);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  color: var(--apple-ink);
   position: relative;
+  transition: background-color 0.15s ease;
 }
 
-.kpi-card:hover {
-  border-color: var(--lab-border-strong);
-  box-shadow: var(--shadow-md);
-  color: var(--lab-ink);
+.apple-summary-cell + .apple-summary-cell::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 1px;
+  background-color: var(--hairline);
 }
 
-.kpi-card.is-active {
-  border-color: var(--lab-blue);
-  box-shadow: 0 0 0 2px rgba(0, 71, 171, 0.14);
+.apple-summary-cell:hover {
+  background-color: var(--hover-subtle);
+  color: var(--apple-ink);
 }
 
-.kpi-card-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--lab-muted);
+.apple-summary-cell.is-active {
+  background-color: rgba(0, 113, 227, 0.055);
+  box-shadow: inset 0 0 0 1.5px rgba(0, 113, 227, 0.26);
+  z-index: 1;
+}
+
+.apple-summary-label {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 0.4rem;
+  gap: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--apple-ink-secondary);
 }
 
-.kpi-card-value {
-  font-size: 1.65rem;
-  font-weight: 700;
+.apple-summary-value {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--apple-ink);
   line-height: 1.15;
-  margin-top: 0.35rem;
+  margin-top: 0.3rem;
   font-variant-numeric: tabular-nums;
 }
 
-.kpi-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.kpi-dot-total { background-color: var(--lab-blue); }
-.kpi-dot-ok { background-color: #16A34A; }
-.kpi-dot-warn { background-color: #D97706; }
-.kpi-dot-danger { background-color: #DC2626; }
-
 @media (max-width: 767.98px) {
-  .kpi-grid {
+  .apple-summary-bar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
   }
 
-  .kpi-card {
-    padding: 0.75rem 0.85rem;
+  .apple-summary-cell {
+    padding: 0.8rem 0.95rem;
   }
 
-  .kpi-card-value {
-    font-size: 1.4rem;
+  .apple-summary-cell:nth-child(3)::before {
+    display: none;
+  }
+
+  .apple-summary-cell:nth-child(3),
+  .apple-summary-cell:nth-child(4) {
+    border-top: 1px solid var(--hairline);
+  }
+
+  .apple-summary-value {
+    font-size: 1.35rem;
   }
 }
 
 /* ==========================================================================
-   Superfícies, Botões e Formulários
+   7px Precision Status Indicators
    ========================================================================== */
-.lab-panel {
-  background-color: var(--lab-surface);
-  border: 1px solid var(--lab-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
 }
 
-.lab-form-card {
-  max-width: 620px;
+.status-dot-total { background-color: var(--apple-blue); }
+.status-dot-ok { background-color: var(--apple-green); }
+.status-dot-warn { background-color: var(--apple-amber); }
+.status-dot-danger { background-color: var(--apple-red); }
+
+.apple-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--apple-ink);
+  white-space: nowrap;
+}
+
+.apple-status-muted {
+  color: var(--apple-ink-secondary);
+}
+
+/* ==========================================================================
+   Surfaces, Cards & Forms
+   ========================================================================== */
+.apple-surface {
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.apple-form-card {
+  max-width: 580px;
   margin: 0 auto;
-  background-color: var(--lab-surface);
-  border: 1px solid var(--lab-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: 1.5rem;
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sheet);
+  padding: 1.75rem 2rem;
 }
 
-.lab-auth-card {
-  max-width: 420px;
-  margin: 1.5rem auto;
-  background-color: var(--lab-surface);
-  border: 1px solid var(--lab-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  padding: 2rem 1.75rem;
+.apple-auth-card {
+  max-width: 400px;
+  margin: 2.5rem auto;
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sheet);
+  padding: 2.25rem 2rem;
 }
 
-.btn-lab-primary {
-  background-color: var(--lab-blue);
-  border-color: var(--lab-blue);
-  color: #FFFFFF;
-  font-weight: 600;
+@media (max-width: 575.98px) {
+  .apple-form-card,
+  .apple-auth-card {
+    padding: 1.35rem 1.25rem;
+    border-radius: var(--radius-lg);
+  }
 }
 
-.btn-lab-primary:hover,
-.btn-lab-primary:focus {
-  background-color: var(--lab-blue-dark);
-  border-color: var(--lab-blue-dark);
-  color: #FFFFFF;
-}
-
+/* Inputs & Selects */
 .form-label {
-  font-weight: 600;
-  font-size: 0.88rem;
-  color: var(--lab-ink);
+  font-size: 0.83rem;
+  font-weight: 500;
+  color: var(--apple-ink);
   margin-bottom: 0.35rem;
 }
 
 .form-control,
 .form-select {
-  border-color: var(--lab-border-strong);
-  border-radius: var(--radius-sm);
-  padding: 0.55rem 0.75rem;
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline-input);
+  border-radius: var(--radius-md);
+  color: var(--apple-ink);
+  min-height: 42px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-control::placeholder {
+  color: var(--apple-ink-tertiary);
+}
+
+.form-control:hover,
+.form-select:hover {
+  border-color: var(--hairline-input-hover);
 }
 
 .form-control:focus,
 .form-select:focus {
-  border-color: var(--lab-blue);
-  box-shadow: 0 0 0 0.2rem rgba(0, 71, 171, 0.14);
+  border-color: var(--apple-blue);
+  box-shadow: 0 0 0 3.5px var(--apple-blue-ring);
 }
 
-/* Campos grandes de temperatura (amigável a toque/luva) */
+.form-control-sm,
+.form-select-sm {
+  min-height: 36px;
+  padding: 0.32rem 0.7rem;
+  font-size: 0.84rem;
+  border-radius: 9px;
+}
+
+.form-text {
+  color: var(--apple-ink-tertiary);
+  font-size: 0.78rem;
+}
+
+.form-check-input:checked {
+  background-color: var(--apple-blue);
+  border-color: var(--apple-blue);
+}
+
+.form-check-input:focus {
+  border-color: var(--apple-blue);
+  box-shadow: 0 0 0 3.5px var(--apple-blue-ring);
+}
+
+/* Temperature numeric inputs (touch & glove friendly) */
 .temp-input {
-  font-size: 1.1rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
   min-height: 46px;
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search input with inline icon */
+.apple-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.apple-search-wrap .apple-search-icon {
+  position: absolute;
+  left: 11px;
+  color: var(--apple-ink-tertiary);
+  pointer-events: none;
+}
+
+.apple-search-wrap input {
+  padding-left: 33px;
 }
 
 /* ==========================================================================
-   Tabela Desktop & Cards Mobile (index.html / listar_usuarios.html)
+   Buttons (Apple Restraint — One Accent, Quiet Secondary)
    ========================================================================== */
-.lab-table {
-  margin-bottom: 0;
+.btn-apple-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  background-color: var(--apple-blue);
+  border: 1px solid transparent;
+  color: #FFFFFF;
+  font-weight: 500;
+  font-size: 0.875rem;
+  border-radius: var(--radius-md);
+  padding: 0.52rem 1.05rem;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+  text-decoration: none;
 }
 
-.lab-table thead th {
-  background-color: #F8FAFC;
-  color: var(--lab-muted);
-  font-size: 0.78rem;
-  font-weight: 700;
-  border-bottom: 1px solid var(--lab-border);
-  padding: 0.75rem 0.9rem;
+.btn-apple-primary:hover,
+.btn-apple-primary:focus {
+  background-color: var(--apple-blue-hover);
+  color: #FFFFFF;
+}
+
+.btn-apple-primary:active {
+  transform: scale(0.99);
+}
+
+.btn-apple-primary.btn-sm {
+  padding: 0.38rem 0.85rem;
+  font-size: 0.82rem;
+  border-radius: var(--radius-pill);
+}
+
+/* Primary row action: tinted Apple Blue pill -> solid on hover */
+.btn-apple-tinted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  background-color: var(--apple-blue-tint);
+  border: none;
+  color: var(--apple-blue);
+  font-weight: 600;
+  font-size: 0.81rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-apple-tinted:hover,
+.btn-apple-tinted:focus {
+  background-color: var(--apple-blue);
+  color: #FFFFFF;
+}
+
+/* Secondary quiet button (bordered neutral) */
+.btn-apple-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38rem;
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline-input);
+  color: var(--apple-ink);
+  font-weight: 500;
+  font-size: 0.85rem;
+  border-radius: var(--radius-md);
+  padding: 0.48rem 0.95rem;
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-apple-secondary:hover,
+.btn-apple-secondary:focus {
+  background-color: #F2F2F5;
+  border-color: var(--hairline-input-hover);
+  color: var(--apple-ink);
+}
+
+.btn-apple-secondary.btn-sm {
+  padding: 0.36rem 0.78rem;
+  font-size: 0.81rem;
+  border-radius: var(--radius-pill);
+}
+
+/* Silent ghost action */
+.btn-apple-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  background: transparent;
+  border: none;
+  color: var(--apple-ink-secondary);
+  font-weight: 500;
+  font-size: 0.81rem;
+  padding: 0.36rem 0.65rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-apple-ghost:hover,
+.btn-apple-ghost:focus {
+  background-color: var(--ghost-hover);
+  color: var(--apple-ink);
+}
+
+/* Discreet icon button (admin edit / delete) */
+.btn-apple-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  color: var(--apple-ink-tertiary);
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btn-apple-icon:hover,
+.btn-apple-icon:focus {
+  background-color: var(--ghost-hover);
+  color: var(--apple-ink);
+}
+
+.btn-apple-icon-danger:hover,
+.btn-apple-icon-danger:focus {
+  background-color: var(--apple-red-tint);
+  color: var(--apple-red);
+}
+
+/* ==========================================================================
+   Table (Generous 14px 18px Padding, Hairlines, Whisper Hover)
+   ========================================================================== */
+.apple-table {
+  margin-bottom: 0;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.apple-table thead th {
+  background-color: var(--apple-surface-subtle);
+  color: var(--apple-ink-tertiary);
+  font-size: 0.76rem;
+  font-weight: 500;
+  border-bottom: 1px solid var(--hairline);
+  padding: 11px 18px;
   white-space: nowrap;
 }
 
-.lab-table tbody td {
-  padding: 0.8rem 0.9rem;
+.apple-table tbody td {
+  padding: 14px 18px;
   vertical-align: middle;
-  border-color: #EDF2F7;
+  border-bottom: 1px solid var(--hairline-row);
+  color: var(--apple-ink);
 }
 
-.lab-table tbody tr:hover {
-  background-color: #F8FAFC;
+.apple-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.apple-table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+.apple-table tbody tr:hover {
+  background-color: var(--hover-subtle);
 }
 
 .action-group {
   display: inline-flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  flex-wrap: nowrap;
 }
 
-/* Cards mobile para lista de termômetros */
-.thermo-mobile-card {
-  background-color: var(--lab-surface);
-  border: 1px solid var(--lab-border);
-  border-radius: var(--radius-md);
-  padding: 0.95rem 1rem;
-  box-shadow: var(--shadow-sm);
+/* Mobile List Cards */
+.apple-mobile-card {
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.05rem;
+  box-shadow: var(--shadow-card);
 }
 
-.thermo-mobile-card + .thermo-mobile-card {
-  margin-top: 0.75rem;
+.apple-mobile-card + .apple-mobile-card {
+  margin-top: 0.65rem;
 }
 
-.thermo-mobile-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr auto;
+.apple-mobile-actions {
+  display: flex;
+  align-items: center;
   gap: 0.45rem;
-  margin-top: 0.8rem;
+  margin-top: 0.85rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--hairline-row);
 }
 
-.thermo-mobile-actions .btn {
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 600;
+.apple-mobile-actions .btn-apple-tinted {
+  flex: 1;
+  min-height: 38px;
 }
 
-/* Empty state */
-.lab-empty-state {
-  text-align: center;
-  padding: 2.5rem 1.25rem;
-  color: var(--lab-muted);
+.apple-mobile-actions .btn-apple-ghost {
+  min-height: 38px;
 }
 
-.lab-empty-state-title {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--lab-ink);
-  margin-bottom: 0.35rem;
-}
-
-/* Contexto do equipamento na tela de verificação */
-.equip-context-box {
-  background-color: var(--lab-blue-soft);
-  border: 1px solid #CFE0F7;
+/* ==========================================================================
+   Context Box (Verification Screen) & Alerts
+   ========================================================================== */
+.apple-context-box {
+  background-color: var(--apple-canvas);
+  border: 1px solid var(--hairline);
   border-radius: var(--radius-md);
-  padding: 0.9rem 1rem;
+  padding: 0.95rem 1.1rem;
   margin-bottom: 1.25rem;
 }
 
-.equip-context-grid {
+.apple-context-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.45rem 1rem;
-  font-size: 0.85rem;
+  font-size: 0.83rem;
 }
 
 @media (max-width: 575.98px) {
-  .lab-form-card {
-    padding: 1.15rem;
-  }
-
-  .equip-context-grid {
+  .apple-context-grid {
     grid-template-columns: 1fr;
   }
 }
 
-/* Rodapé discreto */
-.lab-footer {
-  margin-top: 2.5rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--lab-border);
-  color: var(--lab-subtle);
-  font-size: 0.78rem;
+.apple-callout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  font-size: 0.83rem;
+  color: var(--apple-ink-secondary);
+  background-color: var(--apple-surface-subtle);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1.25rem;
+}
+
+.apple-callout strong {
+  color: var(--apple-ink);
+}
+
+.apple-callout-warn {
+  background-color: rgba(255, 159, 10, 0.08);
+  border-color: rgba(255, 159, 10, 0.22);
+}
+
+.apple-callout-info {
+  background-color: rgba(0, 113, 227, 0.06);
+  border-color: rgba(0, 113, 227, 0.16);
+}
+
+/* Refined Flash Alerts */
+.apple-alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background-color: var(--apple-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+  padding: 0.75rem 1rem;
+  font-size: 0.86rem;
+  color: var(--apple-ink);
+}
+
+.apple-alert-body {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Empty State */
+.apple-empty {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--apple-ink-secondary);
+}
+
+.apple-empty-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--apple-ink);
+  letter-spacing: -0.015em;
+  margin-bottom: 0.3rem;
+}
+
+/* Subtle Footer */
+.apple-footer {
+  margin-top: 3rem;
+  padding: 1.25rem 0 1.75rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--apple-ink-tertiary);
+  font-size: 12px;
 }
 
 @media print {

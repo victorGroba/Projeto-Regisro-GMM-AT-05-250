@@ -4,21 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Controle de Temperatura — SGQ{% endblock %}</title>
+  <title>{% block title %}Controle de Temperatura{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css') }}">
   {% block extra_head %}{% endblock %}
 </head>
 
 <body>
-  <nav class="navbar navbar-expand-lg lab-navbar sticky-top no-print">
+  <nav class="navbar navbar-expand-lg apple-navbar sticky-top no-print">
     <div class="container">
       <a class="navbar-brand" href="{{ url_for('main.index') }}">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo Lab Mattos">
-        <span>
-          Controle de Temperatura
-          <span class="lab-brand-sub">Sistema de Gestão da Qualidade</span>
-        </span>
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Lab Mattos">
+        <span>Controle de Temperatura</span>
       </a>
 
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
@@ -28,88 +25,75 @@
 
       <div class="collapse navbar-collapse" id="navbarMain">
         {% if session.get('usuario_id') %}
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint == 'main.index' %}active fw-semibold text-primary{% endif %}"
+            <a class="nav-link apple-nav-link {% if request.endpoint == 'main.index' %}active{% endif %}"
                href="{{ url_for('main.index') }}">Termômetros</a>
           </li>
           {% if session.get('is_admin') %}
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint in ('main.listar_usuarios', 'main.cadastrar_usuario', 'main.resetar_senha') %}active fw-semibold text-primary{% endif %}"
+            <a class="nav-link apple-nav-link {% if request.endpoint in ('main.listar_usuarios', 'main.cadastrar_usuario', 'main.resetar_senha') %}active{% endif %}"
                href="{{ url_for('main.listar_usuarios') }}">Usuários</a>
           </li>
           {% endif %}
         </ul>
 
-        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 gap-lg-3">
+        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 gap-lg-3 pt-2 pt-lg-0">
           {% if acesso_global %}
-          <div class="unit-segmented" role="group" aria-label="Alternar unidade">
+          <div class="apple-segmented" role="group" aria-label="Selecionar unidade">
             <a href="{{ url_for('main.selecionar_unidade', unidade='TODAS') }}"
-               class="unit-seg-btn {% if unidade_ativa == 'TODAS' %}active{% endif %}">Todas</a>
+               class="{% if unidade_ativa == 'TODAS' %}active{% endif %}">Todas</a>
             {% for u_sigla in unidades_disponiveis %}
             <a href="{{ url_for('main.selecionar_unidade', unidade=u_sigla) }}"
-               class="unit-seg-btn {% if unidade_ativa == u_sigla %}active{% endif %}">{{ u_sigla }}</a>
+               class="{% if unidade_ativa == u_sigla %}active{% endif %}">{{ u_sigla }}</a>
             {% endfor %}
           </div>
           {% elif usuario_unidade %}
-          <span class="badge-unit badge-unit-{{ usuario_unidade|lower }}">
-            Unidade: {{ usuario_unidade }}
+          <span class="apple-unit-tag">
+            Unidade <strong>{{ usuario_unidade }}</strong>
           </span>
           {% endif %}
 
-          <div class="d-flex align-items-center gap-2 flex-wrap">
-            <span class="small text-secondary">
-              <strong class="text-dark">{{ usuario_atual.username if usuario_atual else session.get('usuario_nome') }}</strong>
+          <div class="d-flex align-items-center gap-2">
+            <span class="small text-ink-2">
+              <span class="fw-medium text-ink">{{ usuario_atual.username if usuario_atual else session.get('usuario_nome') }}</span>
               {% if usuario_atual and usuario_atual.perfil_label %}
-                <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-1">{{ usuario_atual.perfil_label }}</span>
+                <span class="apple-role-tag ms-1">{{ usuario_atual.perfil_label }}</span>
               {% elif session.get('is_admin') %}
-                <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-1">Admin</span>
+                <span class="apple-role-tag ms-1">Admin</span>
               {% endif %}
             </span>
-            <a href="{{ url_for('main.logout') }}" class="btn btn-outline-secondary btn-sm">Sair</a>
+            <a href="{{ url_for('main.logout') }}" class="btn-apple-ghost" title="Sair da conta">
+              <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <polyline points="16 17 21 12 16 7"/>
+                <line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+              <span>Sair</span>
+            </a>
           </div>
         </div>
         {% else %}
         <div class="ms-auto">
-          <a href="{{ url_for('main.login') }}" class="btn btn-lab-primary btn-sm">Entrar</a>
+          <a href="{{ url_for('main.login') }}" class="btn-apple-primary btn-sm">Entrar</a>
         </div>
         {% endif %}
       </div>
     </div>
   </nav>
 
-  {% block sgq_bar %}
-  <div class="lab-sgq-bar no-print">
-    <div class="container">
-      <div class="lab-sgq-meta">
-        <div class="lab-sgq-items">
-          <span><strong>Documento:</strong> MM-05-AT-250</span>
-          <span><strong>Revisão:</strong> 03</span>
-          <span><strong>Aprovação:</strong> 25/09/2023</span>
-        </div>
-        {% if session.get('usuario_id') %}
-        <div class="small fw-semibold">
-          {% if unidade_ativa == 'TODAS' %}
-            Exibindo: RJ e SP
-          {% elif unidade_ativa in unidades_labels %}
-            {{ unidades_labels[unidade_ativa] }}
-          {% endif %}
-        </div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-  {% endblock %}
-
   <main class="container py-4">
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="mb-3 no-print">
           {% for category, message in messages %}
-            {% set bs_cat = 'danger' if category == 'error' else ('info' if category == 'message' else category) %}
-            <div class="alert alert-{{ bs_cat }} alert-dismissible fade show shadow-sm mb-2" role="alert">
-              {{ message }}
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            {% set dot_class = 'status-dot-ok' if category == 'success' else ('status-dot-warn' if category == 'warning' else ('status-dot-danger' if category in ('danger', 'error') else 'status-dot-total')) %}
+            <div class="alert apple-alert alert-dismissible fade show mb-2" role="alert">
+              <div class="apple-alert-body">
+                <span class="status-dot {{ dot_class }}" aria-hidden="true"></span>
+                <span>{{ message }}</span>
+              </div>
+              <button type="button" class="btn-close position-static p-1 ms-2" style="font-size: 0.7rem;" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
           {% endfor %}
         </div>
@@ -119,10 +103,10 @@
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="lab-footer no-print">
+  <footer class="apple-footer no-print">
     <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <span>Sistema de Gestão da Qualidade — Controle de Temperaturas (MM-05-AT-250)</span>
-      <span>Unidades RJ &amp; SP</span>
+      <span>MM-05-AT-250 · Rev. 03 · Aprovação 25/09/2023</span>
+      <span>Sistema de Gestão da Qualidade</span>
     </div>
   </footer>
 

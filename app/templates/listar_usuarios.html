@@ -5,20 +5,31 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
   <div>
-    <h1 class="h4 fw-bold mb-0">Usuários</h1>
-    <p class="text-secondary small mb-0">Gestão de acessos e redefinição de senhas.</p>
+    <h1 class="h4 apple-title mb-1">Usuários</h1>
+    <p class="text-ink-2 small mb-0">Gerenciamento de acessos e redefinição de senhas.</p>
   </div>
-  <div class="d-flex gap-2">
-    <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm">← Voltar</a>
-    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn btn-lab-primary btn-sm">+ Novo Usuário</a>
+  <div class="d-flex align-items-center gap-2">
+    <a href="{{ url_for('main.index') }}" class="btn-apple-secondary btn-sm">
+      <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Voltar</span>
+    </a>
+    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-apple-primary btn-sm">
+      <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      <span>Novo usuário</span>
+    </a>
   </div>
 </div>
 
 {% if usuarios %}
 <!-- Tabela Desktop -->
-<div class="lab-panel overflow-hidden d-none d-md-block">
+<div class="apple-surface overflow-hidden d-none d-md-block">
   <div class="table-responsive">
-    <table class="table lab-table align-middle">
+    <table class="apple-table">
       <thead>
         <tr>
           <th>ID</th>
@@ -31,29 +42,23 @@
       <tbody>
         {% for u in usuarios %}
         <tr>
-          <td class="text-secondary tabular-nums">#{{ u.id }}</td>
+          <td class="text-ink-3 tabular-nums">#{{ u.id }}</td>
           <td class="fw-semibold">{{ u.username }}</td>
           <td>
             {% if u.acesso_global %}
-              <span class="badge-unit badge-unit-all">Todas (RJ &amp; SP)</span>
+              <span class="apple-unit-tag">Todas (RJ e SP)</span>
             {% elif u.unidade %}
-              <span class="badge-unit badge-unit-{{ u.unidade|lower }}">{{ u.unidade }}</span>
+              <span class="apple-unit-tag"><strong>{{ u.unidade }}</strong></span>
             {% else %}
-              <span class="text-secondary small">—</span>
+              <span class="text-ink-3">—</span>
             {% endif %}
           </td>
           <td>
-            {% if u.acesso_global %}
-              <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">{{ u.perfil_label }}</span>
-            {% elif u.is_admin %}
-              <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">{{ u.perfil_label }}</span>
-            {% else %}
-              <span class="badge bg-light text-secondary border">{{ u.perfil_label }}</span>
-            {% endif %}
+            <span class="apple-role-tag">{{ u.perfil_label }}</span>
           </td>
           <td class="text-end">
-            <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn btn-outline-primary btn-sm">
-              Redefinir Senha
+            <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-apple-ghost">
+              Redefinir senha
             </a>
           </td>
         </tr>
@@ -66,31 +71,31 @@
 <!-- Cards Mobile -->
 <div class="d-md-none">
   {% for u in usuarios %}
-  <div class="thermo-mobile-card">
-    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+  <div class="apple-mobile-card">
+    <div class="d-flex justify-content-between align-items-start gap-2">
       <div>
-        <div class="fw-bold">{{ u.username }}</div>
-        <div class="small text-secondary">{{ u.perfil_label }}</div>
+        <div class="fw-semibold">{{ u.username }}</div>
+        <div class="small text-ink-2 mt-1">{{ u.perfil_label }}</div>
       </div>
       {% if u.acesso_global %}
-        <span class="badge-unit badge-unit-all">Todas</span>
+        <span class="apple-unit-tag">Todas</span>
       {% elif u.unidade %}
-        <span class="badge-unit badge-unit-{{ u.unidade|lower }}">{{ u.unidade }}</span>
+        <span class="apple-unit-tag"><strong>{{ u.unidade }}</strong></span>
       {% endif %}
     </div>
-    <div class="d-grid mt-2">
-      <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn btn-outline-primary btn-sm">
-        Redefinir Senha
+    <div class="apple-mobile-actions">
+      <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-apple-tinted">
+        Redefinir senha
       </a>
     </div>
   </div>
   {% endfor %}
 </div>
 {% else %}
-<div class="lab-panel lab-empty-state">
-  <div class="lab-empty-state-title">Nenhum usuário encontrado</div>
+<div class="apple-surface apple-empty">
+  <div class="apple-empty-title">Nenhum usuário encontrado</div>
   <p class="small mb-3">Cadastre o primeiro usuário para liberar acesso à unidade.</p>
-  <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn btn-lab-primary btn-sm">+ Novo Usuário</a>
+  <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-apple-primary btn-sm">Novo usuário</a>
 </div>
 {% endif %}
 {% endblock %}

@@ -10,48 +10,59 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
-    body {
-      background-color: var(--lab-bg);
-      color: var(--lab-ink);
-      font-size: 13px;
-    }
-
     .cc-page-shell {
       max-width: 1280px;
       margin: 0 auto;
-      padding: 1rem;
+      padding: 1.25rem 1rem 2rem;
     }
 
+    /* Abas mensais estilo macOS pills */
     .cc-tabs-wrap {
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      padding-bottom: 2px;
+      padding-bottom: 4px;
     }
 
-    .cc-tabs-wrap .nav-tabs {
+    .cc-month-tabs {
+      display: inline-flex;
       flex-wrap: nowrap;
-      border-bottom-color: var(--lab-border);
+      gap: 4px;
+      background-color: var(--segment-track);
+      padding: 3px;
+      border-radius: 10px;
+      border: none;
     }
 
-    .cc-tabs-wrap .nav-link {
+    .cc-month-tabs .nav-link {
+      border: none;
+      background: transparent;
+      color: var(--apple-ink-secondary);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.34rem 0.85rem;
+      border-radius: 7.5px;
       white-space: nowrap;
-      font-weight: 600;
-      font-size: 0.85rem;
-      color: var(--lab-muted);
-      border-radius: 8px 8px 0 0;
+      font-variant-numeric: tabular-nums;
+      transition: color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .cc-tabs-wrap .nav-link.active {
-      color: var(--lab-blue);
-      border-color: var(--lab-border) var(--lab-border) #fff;
+    .cc-month-tabs .nav-link:hover {
+      color: var(--apple-ink);
+    }
+
+    .cc-month-tabs .nav-link.active {
+      background-color: var(--apple-surface);
+      color: var(--apple-ink);
+      font-weight: 600;
+      box-shadow: var(--shadow-thumb);
     }
 
     .bloco-impressao {
-      background: #FFFFFF;
-      border: 1px solid var(--lab-border);
-      border-radius: var(--radius-lg);
-      padding: 1.25rem;
-      box-shadow: var(--shadow-sm);
+      background: var(--apple-surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow-card);
     }
 
     /* Cabeçalho SGQ formal */
@@ -60,32 +71,34 @@
       justify-content: space-between;
       align-items: center;
       gap: 1rem;
-      margin-bottom: 0.65rem;
+      margin-bottom: 0.75rem;
     }
 
     .cc-sgq-header img {
-      height: 42px;
+      height: 38px;
       width: auto;
     }
 
     .cc-sgq-title {
-      color: var(--lab-blue);
-      font-weight: 700;
+      color: var(--apple-ink);
+      font-weight: 600;
       text-align: right;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       letter-spacing: 0.02em;
     }
 
     .title-header {
       display: grid;
       grid-template-columns: 2.2fr 1fr 0.7fr 0.7fr 0.8fr;
-      border: 1px solid #1E293B;
-      margin-bottom: 0.9rem;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1rem;
     }
 
     .title-header > div {
-      border-right: 1px solid #1E293B;
-      padding: 0.4rem 0.55rem;
+      border-right: 1px solid rgba(0, 0, 0, 0.12);
+      padding: 0.45rem 0.65rem;
       text-align: center;
     }
 
@@ -95,16 +108,16 @@
 
     .title-header .th-lbl {
       font-size: 0.68rem;
-      font-weight: 700;
-      color: #475569;
+      font-weight: 500;
+      color: var(--apple-ink-tertiary);
       text-align: left;
       margin-bottom: 2px;
     }
 
     .title-header .th-val {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--lab-blue);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--apple-ink);
       margin: 0;
     }
 
@@ -112,10 +125,10 @@
     .chart-container {
       width: 100%;
       height: 320px;
-      border: 1px solid var(--lab-border);
-      border-radius: var(--radius-sm);
-      padding: 0.65rem;
-      margin-bottom: 1rem;
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-bottom: 1.15rem;
       background: #FFFFFF;
       position: relative;
     }
@@ -130,7 +143,7 @@
     /* Seção de tabela + metadados laterais */
     .data-section {
       display: flex;
-      gap: 1rem;
+      gap: 1.25rem;
       align-items: flex-start;
     }
 
@@ -143,9 +156,15 @@
     .info-side {
       width: 225px;
       flex-shrink: 0;
-      border-left: 1px solid var(--lab-border);
-      padding-left: 1rem;
+      border-left: 1px solid var(--hairline);
+      padding-left: 1.15rem;
       font-size: 0.82rem;
+      color: var(--apple-ink-secondary);
+    }
+
+    .info-side strong {
+      color: var(--apple-ink);
+      font-weight: 600;
     }
 
     /* Tabela Carta Controle */
@@ -158,45 +177,46 @@
 
     table.tabela-modelo th,
     table.tabela-modelo td {
-      border: 1px solid #334155;
-      padding: 4px 5px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      padding: 5px 6px;
       text-align: center;
       vertical-align: middle;
     }
 
     table.tabela-modelo th {
-      background-color: #DCEEFF;
-      font-weight: 700;
-      color: #0F172A;
+      background-color: #F2F5FA;
+      font-weight: 600;
+      color: var(--apple-ink);
     }
 
-    .col-nc { background-color: #FFE6E6; }
-    .col-na { background-color: #FFF5CC; }
-    .col-s  { background-color: #E6FFFA; }
+    .col-nc { background-color: #FFF0F0; }
+    .col-na { background-color: #FFF9E6; }
+    .col-s  { background-color: #EFFBF3; }
 
     .legend-list {
       list-style: none;
       padding-left: 0;
       margin-bottom: 0;
       font-size: 0.78rem;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     .cc-footer {
-      margin-top: 1rem;
-      border-top: 1px solid #1E293B;
-      padding-top: 0.65rem;
+      margin-top: 1.15rem;
+      border-top: 1px solid rgba(0, 0, 0, 0.14);
+      padding-top: 0.75rem;
       font-size: 0.8rem;
     }
 
     /* Responsividade Mobile / Tablet */
     @media (max-width: 991.98px) {
       .cc-page-shell {
-        padding: 0.75rem;
+        padding: 0.85rem 0.75rem 1.5rem;
       }
 
       .bloco-impressao {
-        padding: 0.9rem;
+        padding: 1rem;
+        border-radius: 12px;
       }
 
       .title-header {
@@ -204,7 +224,7 @@
       }
 
       .title-header > div {
-        border-bottom: 1px solid #1E293B;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.12);
       }
 
       .title-header > div:first-child {
@@ -219,9 +239,9 @@
       .info-side {
         width: 100%;
         border-left: none;
-        border-top: 1px solid var(--lab-border);
+        border-top: 1px solid var(--hairline);
         padding-left: 0;
-        padding-top: 0.9rem;
+        padding-top: 1rem;
       }
 
       .chart-container {
@@ -262,6 +282,8 @@
 
       .title-header {
         grid-template-columns: 2.2fr 1fr 0.7fr 0.7fr 0.8fr !important;
+        border: 1px solid #000 !important;
+        border-radius: 0 !important;
         break-inside: avoid;
       }
 
@@ -279,6 +301,8 @@
         height: 225px !important;
         padding: 4px !important;
         margin-bottom: 8px !important;
+        border-radius: 0 !important;
+        border-color: #CBD5E1 !important;
         break-inside: avoid;
       }
 
@@ -307,6 +331,7 @@
         padding-left: 8px !important;
         padding-top: 0 !important;
         font-size: 9px !important;
+        color: #111 !important;
       }
 
       table.tabela-modelo {
@@ -325,6 +350,7 @@
 
       .cc-footer {
         break-inside: avoid;
+        border-top-color: #000 !important;
         font-size: 9px !important;
         margin-top: 8px !important;
       }
@@ -341,44 +367,69 @@
 </head>
 
 <body>
-  <div class="cc-page-shell">
-    <!-- Barra superior de tela -->
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+  <!-- Barra superior translúcida (somente tela) -->
+  <nav class="apple-navbar sticky-top no-print">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
       <div class="d-flex align-items-center gap-2 flex-wrap">
-        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm">← Voltar</a>
-        <div>
-          <span class="fw-bold fs-6">{{ termometro.identificacao }}</span>
-          <span class="text-secondary small ms-1">{{ termometro.equipamento }}</span>
+        <a href="{{ url_for('main.index') }}" class="btn-apple-ghost ps-1">
+          <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+          <span>Voltar</span>
+        </a>
+        <span class="text-ink-3">|</span>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="fw-semibold text-ink tabular-nums">{{ termometro.identificacao }}</span>
+          <span class="text-ink-2 small d-none d-sm-inline">{{ termometro.equipamento }}</span>
+          <span class="apple-unit-tag">
+            <strong>{{ termometro.unidade or 'RJ' }}</strong>
+          </span>
         </div>
-        <span class="badge-unit badge-unit-{{ (termometro.unidade or 'rj')|lower }}">
-          {{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}
-        </span>
       </div>
 
-      <div class="d-flex flex-wrap gap-2">
-        <a href="{{ url_for('main.verificar', id=termometro.id) }}" class="btn btn-success btn-sm fw-semibold">
-          + Nova Leitura
+      <div class="d-flex flex-wrap align-items-center gap-2">
+        <a href="{{ url_for('main.verificar', id=termometro.id) }}" class="btn-apple-tinted">
+          <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span>Nova leitura</span>
         </a>
-        <a href="{{ url_for('main.exportar_excel', id=termometro.id) }}" class="btn btn-outline-secondary btn-sm">
-          Exportar Excel
+        <a href="{{ url_for('main.exportar_excel', id=termometro.id) }}" class="btn-apple-secondary btn-sm">
+          <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span class="d-none d-sm-inline">Excel</span>
         </a>
         {% if historico_mensal %}
-        <button type="button" onclick="prepararEImprimir()" class="btn btn-lab-primary btn-sm">
-          Imprimir Carta Controle
+        <button type="button" onclick="prepararEImprimir()" class="btn-apple-primary btn-sm">
+          <svg class="sf-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span>Imprimir</span>
         </button>
         {% endif %}
       </div>
     </div>
+  </nav>
 
+  <div class="cc-page-shell">
     <!-- Flash messages -->
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% if messages %}
         <div class="mb-3 no-print">
           {% for category, message in messages %}
-            {% set bs_cat = 'danger' if category == 'error' else ('info' if category == 'message' else category) %}
-            <div class="alert alert-{{ bs_cat }} alert-dismissible fade show shadow-sm mb-2 py-2" role="alert">
-              {{ message }}
-              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            {% set dot_class = 'status-dot-ok' if category == 'success' else ('status-dot-warn' if category == 'warning' else ('status-dot-danger' if category in ('danger', 'error') else 'status-dot-total')) %}
+            <div class="alert apple-alert alert-dismissible fade show mb-2" role="alert">
+              <div class="apple-alert-body">
+                <span class="status-dot {{ dot_class }}" aria-hidden="true"></span>
+                <span>{{ message }}</span>
+              </div>
+              <button type="button" class="btn-close position-static p-1 ms-2" style="font-size: 0.7rem;" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
           {% endfor %}
         </div>
@@ -388,7 +439,7 @@
     {% if historico_mensal %}
     <!-- Abas mensais -->
     <div class="cc-tabs-wrap no-print mb-3">
-      <ul class="nav nav-tabs" id="mesTabs" role="tablist">
+      <ul class="nav cc-month-tabs" id="mesTabs" role="tablist">
         {% for mes_ano, dados in historico_mensal.items() %}
         <li class="nav-item" role="presentation">
           <button
@@ -418,16 +469,16 @@
         <div class="bloco-impressao">
           <!-- Cabeçalho SGQ -->
           <div class="cc-sgq-header">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo Lab Mattos">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Lab Mattos">
             <div class="cc-sgq-title">
-              SISTEMA DA GESTÃO DE QUALIDADE
+              Sistema da Gestão de Qualidade
             </div>
           </div>
 
           <div class="title-header">
             <div>
               <div class="th-lbl">Título</div>
-              <p class="th-val">CARTA CONTROLE DE TEMPERATURA</p>
+              <p class="th-val">Carta Controle de Temperatura</p>
             </div>
             <div>
               <div class="th-lbl">Identificação</div>
@@ -458,10 +509,10 @@
           <div class="data-section">
             <div class="table-wrapper">
               <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <strong style="color: var(--lab-blue); font-size: 0.85rem;">
-                  Período: {{ mes_ano }} &nbsp;|&nbsp; Média: {{ "%.2f"|format(media) }} °C &nbsp;|&nbsp; Desvio Padrão: {{ "%.4f"|format(desvio) }}
-                </strong>
-                <span class="small text-secondary no-print">{{ lista|length }} registro(s)</span>
+                <span class="fw-semibold text-ink tabular-nums" style="font-size: 0.84rem;">
+                  Período {{ mes_ano }} &nbsp;·&nbsp; Média {{ "%.2f"|format(media) }} °C &nbsp;·&nbsp; Desvio padrão {{ "%.4f"|format(desvio) }}
+                </span>
+                <span class="small text-ink-3 no-print tabular-nums">{{ lista|length }} registro(s)</span>
               </div>
 
               <table class="tabela-modelo">
@@ -499,16 +550,26 @@
                     <td class="col-s">{{ "%.2f"|format(media + 1*desvio) }}</td>
                     <td class="col-na">{{ "%.2f"|format(media + 2*desvio) }}</td>
                     <td class="col-nc">{{ "%.2f"|format(media + 3*desvio) }}</td>
-                    <td style="text-align: left; font-size: 9.5px;">{{ v.observacao or '' }}</td>
+                    <td style="text-align: left; font-size: 10px;">{{ v.observacao or '' }}</td>
                     <td>{{ v.responsavel }}</td>
                     {% if session.get('is_admin') %}
                     <td class="no-print text-nowrap">
                       <a href="{{ url_for('main.editar_verificacao', id=v.id) }}"
-                         class="btn btn-outline-secondary btn-sm py-0 px-1" style="font-size: 10px;" title="Editar">Editar</a>
+                         class="btn-apple-icon" style="width:24px;height:24px;" title="Editar verificação" aria-label="Editar">
+                        <svg class="sf-icon" style="width:13px;height:13px;" viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 20h9"/>
+                          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                        </svg>
+                      </a>
                       <form method="POST" action="{{ url_for('main.excluir_verificacao', id=v.id) }}" class="d-inline">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size: 10px;"
-                                onclick="return confirm('Deseja excluir esta verificação?')" title="Excluir">X</button>
+                        <button type="submit" class="btn-apple-icon btn-apple-icon-danger" style="width:24px;height:24px;"
+                                onclick="return confirm('Deseja excluir esta verificação?')" title="Excluir verificação" aria-label="Excluir">
+                          <svg class="sf-icon" style="width:13px;height:13px;" viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                          </svg>
+                        </button>
                       </form>
                     </td>
                     {% endif %}
@@ -535,18 +596,18 @@
               <div class="mb-2"><strong>Setor:</strong> {{ termometro.setor }}</div>
               <div class="mb-2"><strong>Equipamento:</strong><br>{{ termometro.equipamento }}</div>
               <div class="mb-2"><strong>Especificação:</strong><br>{{ termometro.especificacao or '—' }}</div>
-              <hr class="my-2">
+              <hr class="my-2" style="border-color: var(--hairline);">
               <div class="mb-2"><strong>Termômetro:</strong> {{ termometro.identificacao }}</div>
               <div class="mb-2"><strong>Padrão:</strong> {{ termometro.padrao_identificacao or '—' }}</div>
-              <hr class="my-2">
+              <hr class="my-2" style="border-color: var(--hairline);">
               <div>
-                <div class="fw-bold mb-1">Legenda do Gráfico:</div>
+                <div class="fw-semibold text-ink mb-1">Legenda do gráfico</div>
                 <ul class="legend-list">
-                  <li><span style="color:#000">●</span> Resultado</li>
-                  <li><span style="color:orange">---</span> Média</li>
-                  <li><span style="color:red">―</span> Limite Controle (3S)</li>
-                  <li><span style="color:#D97706">―</span> Limite Alerta (2S)</li>
-                  <li><span style="color:green">―</span> 1 Sigma (1S)</li>
+                  <li><span style="color:#1D1D1F">●</span> Resultado</li>
+                  <li><span style="color:#FF9F0A">---</span> Média</li>
+                  <li><span style="color:#FF3B30">―</span> Limite controle (3S)</li>
+                  <li><span style="color:#D97706">―</span> Limite alerta (2S)</li>
+                  <li><span style="color:#34C759">―</span> 1 Sigma (1S)</li>
                 </ul>
               </div>
             </aside>
@@ -564,7 +625,7 @@
                 ______________________________ &nbsp; ___/___/___
               </div>
             </div>
-            <div class="small text-secondary fst-italic mt-2">
+            <div class="small text-ink-3 fst-italic mt-2">
               * Nota: O desvio padrão é calculado com base nas amostras do mês corrente.
             </div>
           </div>
@@ -574,14 +635,14 @@
     </div>
 
     {% else %}
-    <div class="lab-panel lab-empty-state">
-      <div class="lab-empty-state-title">Nenhuma verificação registrada ainda</div>
+    <div class="apple-surface apple-empty">
+      <div class="apple-empty-title">Nenhuma verificação registrada ainda</div>
       <p class="small mb-3">
-        O termômetro <strong>{{ termometro.identificacao }}</strong> ({{ termometro.equipamento }}) ainda não possui histórico de leituras.
+        O termômetro <strong class="text-ink">{{ termometro.identificacao }}</strong> ({{ termometro.equipamento }}) ainda não possui histórico de leituras.
       </p>
       <div class="d-flex justify-content-center gap-2 flex-wrap">
-        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm">← Voltar ao Painel</a>
-        <a href="{{ url_for('main.verificar', id=termometro.id) }}" class="btn btn-success btn-sm fw-semibold">+ Registrar Primeira Leitura</a>
+        <a href="{{ url_for('main.index') }}" class="btn-apple-secondary btn-sm">Voltar ao painel</a>
+        <a href="{{ url_for('main.verificar', id=termometro.id) }}" class="btn-apple-primary btn-sm">Registrar primeira leitura</a>
       </div>
     </div>
     {% endif %}
