@@ -106,7 +106,7 @@
     margin-top: 1px;
   }
 
-  .manual-step-body strong {
+  .manual-step-body > strong {
     display: block;
     color: var(--lm-ink);
     font-weight: 600;
@@ -118,6 +118,24 @@
     color: var(--lm-ink-2);
     font-size: 13.5px;
     line-height: 1.55;
+  }
+
+  .manual-step-body p strong {
+    color: var(--lm-ink);
+    font-weight: 600;
+  }
+
+  .manual-kbd {
+    display: inline-block;
+    padding: 0.1rem 0.42rem;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    color: var(--lm-petrol);
+    background-color: var(--lm-surface);
+    border: 1px solid var(--lm-border-strong);
+    border-radius: 5px;
+    vertical-align: baseline;
   }
 
   .manual-status-grid {
@@ -265,7 +283,7 @@
       <span class="manual-step-num">3</span>
       <div class="manual-step-body">
         <strong>Atalho de busca e menu retrátil</strong>
-        <p>Pressione <kbd class="lm-kbd">⌘K</kbd> (ou <strong>Ctrl+K</strong> no Windows) a qualquer momento para pesquisar rapidamente um equipamento ou código de termômetro (ex.: <code>GMM-TD12</code>). Você também pode recolher o menu lateral pelo ícone no canto superior esquerdo para ganhar mais espaço na tela.</p>
+        <p>Pressione <kbd class="manual-kbd">⌘K</kbd> (ou <kbd class="manual-kbd">Ctrl+K</kbd> no Windows) a qualquer momento para pesquisar rapidamente um equipamento ou código de termômetro (ex.: <code>GMM-TD12</code>). Você também pode recolher o menu lateral pelo ícone no canto superior esquerdo para ganhar mais espaço na tela.</p>
       </div>
     </li>
   </ol>
