@@ -1,0 +1,484 @@
+{% extends 'base.html' %}
+
+{% block title %}Manual de Uso — Lab Mattos{% endblock %}
+
+{% block breadcrumb %}
+<span class="current">Manual de Uso</span>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+  .manual-toc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .manual-toc-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.85rem;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--lm-ink);
+    background-color: var(--lm-surface);
+    border: 1px solid var(--lm-border-btn);
+    border-radius: 8px;
+    text-decoration: none;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+  }
+
+  .manual-toc-link:hover {
+    border-color: var(--lm-teal);
+    background-color: var(--lm-teal-soft-bg);
+    color: var(--lm-petrol);
+  }
+
+  .manual-section {
+    background-color: var(--lm-surface);
+    border: 1px solid var(--lm-border);
+    border-radius: var(--radius-card);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    scroll-margin-top: 76px;
+  }
+
+  .manual-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--lm-border);
+  }
+
+  .manual-section-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background-color: var(--lm-teal-active-bg);
+    color: var(--lm-petrol);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .manual-section-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--lm-ink);
+    margin: 0;
+  }
+
+  .manual-step-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .manual-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+    padding: 0.85rem 1rem;
+    background-color: var(--lm-bg);
+    border: 1px solid var(--lm-border);
+    border-radius: 10px;
+  }
+
+  .manual-step-num {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background-color: var(--lm-petrol);
+    color: #F0F4F5;
+    font-size: 12.5px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .manual-step-body strong {
+    display: block;
+    color: var(--lm-ink);
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+  }
+
+  .manual-step-body p {
+    margin: 0;
+    color: var(--lm-ink-2);
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .manual-status-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  @media (max-width: 767.98px) {
+    .manual-status-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .manual-status-card {
+    border: 1px solid var(--lm-border);
+    border-radius: 10px;
+    padding: 1rem;
+    background-color: var(--lm-bg);
+  }
+
+  .manual-status-card p {
+    margin: 0.6rem 0 0;
+    font-size: 13px;
+    color: var(--lm-ink-2);
+    line-height: 1.5;
+  }
+
+  .manual-code-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 767.98px) {
+    .manual-code-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .manual-code-item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--lm-border);
+    border-radius: 8px;
+    background-color: var(--lm-bg);
+    font-size: 13.5px;
+    color: var(--lm-ink);
+  }
+
+  .manual-code-badge {
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background-color: var(--lm-surface);
+    border: 1px solid var(--lm-border-strong);
+    color: var(--lm-petrol);
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 12.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  @media print {
+    .manual-section {
+      break-inside: avoid;
+      border-color: #CBD5D8;
+    }
+    .manual-toc {
+      display: none !important;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Cabeçalho da página -->
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
+  <div>
+    <h1 class="lm-h1 mb-1">Manual de Uso do Sistema</h1>
+    <p class="lm-subtitle mb-0">
+      Guia passo a passo para registro diário de temperaturas, Carta Controle (MM-05-AT-250) e gestão de unidades RJ e SP.
+    </p>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 no-print">
+    <button type="button" onclick="window.print()" class="btn-lm-outline">
+      <svg class="lm-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="6 9 6 2 18 2 18 9"/>
+        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+        <rect x="6" y="14" width="12" height="8"/>
+      </svg>
+      <span>Imprimir manual</span>
+    </button>
+    <a href="{{ url_for('main.index') }}" class="btn-lm-primary">
+      <span>Voltar ao painel</span>
+    </a>
+  </div>
+</div>
+
+<!-- Navegação rápida por tópicos -->
+<nav class="manual-toc mb-4 no-print" aria-label="Tópicos do manual">
+  <a href="#acesso" class="manual-toc-link">1. Acesso e Unidades</a>
+  <a href="#status" class="manual-toc-link">2. Status do Painel</a>
+  <a href="#registrar" class="manual-toc-link">3. Registrar Verificação</a>
+  <a href="#codigos" class="manual-toc-link">4. Códigos de Observação</a>
+  <a href="#historico" class="manual-toc-link">5. Carta Controle e Impressão</a>
+  <a href="#admin" class="manual-toc-link">6. Guia do Administrador</a>
+</nav>
+
+<!-- 1. Acesso e Unidades -->
+<section id="acesso" class="manual-section">
+  <div class="manual-section-header">
+    <span class="manual-section-icon" aria-hidden="true">
+      <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+        <polyline points="10 17 15 12 10 7"/>
+        <line x1="15" y1="12" x2="3" y2="12"/>
+      </svg>
+    </span>
+    <h2 class="manual-section-title">1. Acesso ao Sistema e Unidades (RJ e SP)</h2>
+  </div>
+
+  <ol class="manual-step-list">
+    <li class="manual-step">
+      <span class="manual-step-num">1</span>
+      <div class="manual-step-body">
+        <strong>Faça login com seu usuário individual</strong>
+        <p>Clique em <strong>Entrar</strong> no canto superior direito e informe seu usuário e senha. O nome do usuário logado é gravado automaticamente como responsável pela leitura — nunca utilize a conta de outra pessoa.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">2</span>
+      <div class="manual-step-body">
+        <strong>Ambiente separado automaticamente por unidade</strong>
+        <p>Colaboradores do <strong>Rio de Janeiro (RJ)</strong> visualizam e operam apenas os equipamentos do RJ. Colaboradores de <strong>São Paulo (SP)</strong> visualizam e operam exclusivamente os equipamentos de SP, sem risco de misturar registros entre unidades.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">3</span>
+      <div class="manual-step-body">
+        <strong>Atalho de busca e menu retrátil</strong>
+        <p>Pressione <kbd class="lm-kbd">⌘K</kbd> (ou <strong>Ctrl+K</strong> no Windows) a qualquer momento para pesquisar rapidamente um equipamento ou código de termômetro (ex.: <code>GMM-TD12</code>). Você também pode recolher o menu lateral pelo ícone no canto superior esquerdo para ganhar mais espaço na tela.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- 2. Status do Painel -->
+<section id="status" class="manual-section">
+  <div class="manual-section-header">
+    <span class="manual-section-icon" aria-hidden="true">
+      <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+        <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+      </svg>
+    </span>
+    <h2 class="manual-section-title">2. Entendendo os Status do Dia</h2>
+  </div>
+
+  <p class="text-lm-2 mb-3">
+    Os 4 cards no topo do painel mostram o resumo do dia em tempo real e funcionam como <strong>filtros clicáveis</strong>: basta clicar em qualquer card para listar apenas os equipamentos naquele status.
+  </p>
+
+  <div class="manual-status-grid">
+    <div class="manual-status-card">
+      <span class="lm-status lm-status-ok">
+        <span class="lm-dot lm-dot-ok" aria-hidden="true"></span>
+        <span>Em dia</span>
+      </span>
+      <p>O equipamento já recebeu todas as leituras previstas para hoje, incluindo os valores de <strong>Máxima e Mínima</strong>.</p>
+    </div>
+
+    <div class="manual-status-card">
+      <span class="lm-status lm-status-warn">
+        <span class="lm-dot lm-dot-warn" aria-hidden="true"></span>
+        <span>Falta Máx/Mín</span>
+      </span>
+      <p>A <strong>1ª verificação</strong> do dia já foi registrada, mas ainda falta a <strong>2ª leitura</strong> com Temperatura Máxima e Mínima.</p>
+    </div>
+
+    <div class="manual-status-card">
+      <span class="lm-status lm-status-danger">
+        <span class="lm-dot lm-dot-danger" aria-hidden="true"></span>
+        <span>Sem verificação</span>
+      </span>
+      <p>Nenhuma leitura foi registrada hoje para este equipamento. Priorize a verificação conforme rotina do setor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Passo a passo: Registrar Verificação -->
+<section id="registrar" class="manual-section">
+  <div class="manual-section-header">
+    <span class="manual-section-icon" aria-hidden="true">
+      <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+      </svg>
+    </span>
+    <h2 class="manual-section-title">3. Como Registrar uma Verificação Diária</h2>
+  </div>
+
+  <ol class="manual-step-list">
+    <li class="manual-step">
+      <span class="manual-step-num">1</span>
+      <div class="manual-step-body">
+        <strong>Abra o equipamento pelo QR Code ou pela lista</strong>
+        <p>No celular ou tablet do laboratório, aponte a câmera para o <strong>QR Code colado na estufa/geladeira</strong> para ir direto à tela de registro. No computador, localize o equipamento e clique em <strong>Verificar</strong>.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">2</span>
+      <div class="manual-step-body">
+        <strong>Confira o cabeçalho do equipamento</strong>
+        <p>Antes de digitar, verifique no card superior se a <strong>Unidade (RJ/SP)</strong>, o <strong>Setor</strong>, o <strong>Equipamento</strong> e a <strong>Especificação (faixa aceitável)</strong> correspondem ao termômetro que você está lendo.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">3</span>
+      <div class="manual-step-body">
+        <strong>1ª Leitura do dia (Manhã / Início)</strong>
+        <p>Digite a <strong>Temperatura Atual (°C)</strong> — você pode usar ponto ou vírgula (ex.: <code>4,2</code> ou <code>0,0</code>). Caso haja alguma ocorrência, selecione o <strong>Código de Observação</strong> correspondente e clique em <strong>Registrar Verificação</strong>.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">4</span>
+      <div class="manual-step-body">
+        <strong>2ª Leitura do dia (Tarde / Encerramento — Máx/Mín)</strong>
+        <p>Na segunda leitura do mesmo dia, o sistema solicitará automaticamente a <strong>Temperatura Atual</strong>, a <strong>Temperatura Máxima (°C)</strong> e a <strong>Temperatura Mínima (°C)</strong>. Após anotar e salvar, lembre-se de zerar/resetar a memória de Máx/Mín no visor do termômetro físico.</p>
+      </div>
+    </li>
+  </ol>
+
+  <div class="lm-banner lm-banner-warn mt-3 mb-0">
+    <svg class="lm-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9" x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+    </svg>
+    <div>
+      <strong>Temperatura fora da especificação?</strong> Registre sempre o valor real lido no visor, selecione o código de observação adequado (ou <strong>I — Outro</strong> para detalhar a ação tomada) e comunique imediatamente o responsável do setor.
+    </div>
+  </div>
+</section>
+
+<!-- 4. Códigos de Observação -->
+<section id="codigos" class="manual-section">
+  <div class="manual-section-header">
+    <span class="manual-section-icon" aria-hidden="true">
+      <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+        <line x1="8" y1="6" x2="21" y2="6"/>
+        <line x1="8" y1="12" x2="21" y2="12"/>
+        <line x1="8" y1="18" x2="21" y2="18"/>
+        <line x1="3" y1="6" x2="3.01" y2="6"/>
+        <line x1="3" y1="12" x2="3.01" y2="12"/>
+        <line x1="3" y1="18" x2="3.01" y2="18"/>
+      </svg>
+    </span>
+    <h2 class="manual-section-title">4. Tabela de Códigos de Observação</h2>
+  </div>
+
+  <p class="text-lm-2 mb-3">
+    Quando a leitura estiver dentro da rotina normal, mantenha <strong>Nenhuma</strong>. Em caso de evento ou desvio, utilize o código padronizado abaixo:
+  </p>
+
+  <div class="manual-code-grid">
+    <div class="manual-code-item"><span class="manual-code-badge">A</span><span>Descongelamento / Limpeza</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">B</span><span>Verificação de Vedação</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">C</span><span>Verificação de Validade de Insumos</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">D</span><span>Solicitação de Manutenção Corretiva</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">E</span><span>Interrupção de Energia Elétrica</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">F</span><span>Religagem do Termostato</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">G</span><span>Porta muito tempo aberta</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">H</span><span>Limpeza após contaminação</span></div>
+    <div class="manual-code-item"><span class="manual-code-badge">I</span><span>Outro — abre campo obrigatório para descrever a ocorrência</span></div>
+  </div>
+</section>
+
+<!-- 5. Carta Controle e Impressão -->
+<section id="historico" class="manual-section">
+  <div class="manual-section-header">
+    <span class="manual-section-icon" aria-hidden="true">
+      <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+      </svg>
+    </span>
+    <h2 class="manual-section-title">5. Histórico Mensal, Carta Controle e Impressão SGQ</h2>
+  </div>
+
+  <ol class="manual-step-list">
+    <li class="manual-step">
+      <span class="manual-step-num">1</span>
+      <div class="manual-step-body">
+        <strong>Consulte qualquer mês na aba superior</strong>
+        <p>Clique em <strong>Histórico</strong> na linha do equipamento. Os meses aparecem organizados do mais recente para o mais antigo, exibindo todas as leituras diárias e o gráfico estatístico (Média, ±1S, ±2S e ±3S).</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">2</span>
+      <div class="manual-step-body">
+        <strong>Imprima a Carta Controle em A4 Paisagem</strong>
+        <p>Clique em <strong>Imprimir</strong> no topo do histórico. O sistema ajusta automaticamente o documento para folha <strong>A4 Paisagem</strong> com cabeçalho oficial do SGQ, gráfico nítido e campos de assinatura.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">3</span>
+      <div class="manual-step-body">
+        <strong>Exporte para Excel quando precisar de planilha</strong>
+        <p>Dentro do histórico, use <strong>Exportar Excel</strong> para baixar os dados do equipamento. Administradores também podem baixar a planilha consolidada de todos os equipamentos pelo menu <strong>Exportar Excel</strong> na barra lateral.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- 6. Guia do Administrador -->
+<section id="admin" class="manual-section">
+  <div class="manual-section-header">
+    <span class="manual-section-icon" aria-hidden="true">
+      <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+    </span>
+    <h2 class="manual-section-title">6. Guia Rápido para Administradores (RJ e SP)</h2>
+  </div>
+
+  <ol class="manual-step-list">
+    <li class="manual-step">
+      <span class="manual-step-num">1</span>
+      <div class="manual-step-body">
+        <strong>Cadastrar novas estufas / termômetros</strong>
+        <p>Acesse <strong>Novo Termômetro</strong> no menu lateral e preencha <strong>Setor</strong>, <strong>Equipamento</strong>, <strong>Identificação</strong>, <strong>Especificação</strong> (ex.: <code>35 ± 1 °C</code>) e <strong>Padrão</strong>. Em seguida, clique em <strong>QR</strong> na lista para baixar e imprimir a etiqueta do equipamento.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">2</span>
+      <div class="manual-step-body">
+        <strong>Criar usuários e redefinir senhas da sua unidade</strong>
+        <p>No menu <strong>Usuários</strong>, clique em <strong>Novo Usuário</strong> para criar contas individuais para os operadores da sua unidade (RJ ou SP). Caso alguém esqueça a senha, use <strong>Redefinir senha</strong> diretamente na lista de usuários.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">3</span>
+      <div class="manual-step-body">
+        <strong>Corrigir leituras ou lançar data/hora retroativa</strong>
+        <p>Apenas administradores visualizam o campo <strong>Data/Hora manual</strong> na tela de verificação e os ícones de <strong>Editar</strong> e <strong>Excluir</strong> no histórico mensal.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">4</span>
+      <div class="manual-step-body">
+        <strong>Alternância entre unidades (Admin Global)</strong>
+        <p>Administradores Globais podem alternar entre <strong>Todas</strong>, <strong>RJ</strong> e <strong>SP</strong> diretamente no seletor no topo da barra lateral. Administradores de Unidade (ex.: <strong>SP</strong>) gerenciam com autonomia total apenas os dados da própria unidade.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+{% endblock %}

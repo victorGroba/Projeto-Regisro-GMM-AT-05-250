@@ -865,3 +865,8 @@ def dados_carta_controle(id, mes_ano_str):
             'nc_inf': round(s3_inf, 2),
         },
     })
+
+
+@bp.route('/manual')
+def manual():
+    return render_template('manual.html')
