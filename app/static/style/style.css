@@ -191,17 +191,22 @@ h2, h3, h4, .lm-title {
   }
 }
 
-/* Header logo & divider */
-.lm-header-logo {
+/* Header divider & sidebar brand logo box */
+.lm-brand-logo-box {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background-color: #FFFFFF;
   display: inline-flex;
   align-items: center;
-  text-decoration: none;
+  justify-content: center;
+  padding: 4px;
   flex-shrink: 0;
 }
 
-.lm-header-logo img {
-  height: 28px;
-  width: auto;
+.lm-brand-logo-box img {
+  max-width: 100%;
+  max-height: 100%;
   object-fit: contain;
   display: block;
 }
