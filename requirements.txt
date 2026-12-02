@@ -1,7 +1,12 @@
 flask
-flask_sqlalchemy
-flask_migrate
+flask-sqlalchemy
+flask-migrate
+flask-wtf
+wtforms
+pytz
 pandas
 xlsxwriter
 weasyprint
 qrcode
+pillow
+gunicorn

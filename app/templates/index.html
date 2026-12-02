@@ -1,96 +1,269 @@
 {% extends 'base.html' %}
 
+{% block title %}Termômetros — Controle de Temperatura{% endblock %}
+
 {% block content %}
+<!-- Cabeçalho da página e ações principais -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-0">Painel de Termômetros</h1>
+    <p class="text-secondary small mb-0">
+      Acompanhamento diário de temperatura
+      {% if unidade_ativa == 'TODAS' %}
+        — todas as unidades (RJ e SP)
+      {% elif unidade_ativa in unidades_labels %}
+        — {{ unidades_labels[unidade_ativa] }}
+      {% endif %}
+    </p>
+  </div>
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-    <a href="{{ url_for('main.cadastrar') }}" class="btn btn-primary">Cadastrar Novo Termômetro</a>
-
-    {% if session.get('is_admin') %}
-    <a href="{{ url_for('main.exportar_planilha_geral') }}" class="btn btn-outline-secondary">
-        📊 Exportar Planilha Completa
+  <div class="d-flex flex-wrap gap-2">
+    {% if session.get('usuario_id') %}
+    <a href="{{ url_for('main.cadastrar') }}" class="btn btn-lab-primary btn-sm">
+      + Novo Termômetro
     </a>
     {% endif %}
-
-    <form method="GET" class="d-flex align-items-center gap-2 flex-wrap">
-    <label for="setor" class="form-label mb-0">Filtrar por setor:</label>
-    <select name="setor" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
-        <option value="">Todos</option>
-        {% for setor in setores %}
-        <option value="{{ setor }}" {% if setor == setor_filtro %}selected{% endif %}>{{ setor }}</option>
-        {% endfor %}
-    </select>
-
-    <input type="text" name="q" class="form-control form-control-sm w-auto"
-           placeholder="Buscar por identificação ou equipamento"
-           value="{{ termo_busca or '' }}">
-
-    <button type="submit" class="btn btn-sm btn-primary">🔍 Buscar</button>
-</form>
-
-    
+    {% if session.get('is_admin') %}
+    <a href="{{ url_for('main.exportar_planilha_geral') }}" class="btn btn-outline-secondary btn-sm">
+      Exportar Planilha{% if unidade_ativa != 'TODAS' %} ({{ unidade_ativa }}){% endif %}
+    </a>
+    {% endif %}
+  </div>
 </div>
 
+<!-- Cards de KPI clicáveis (filtro rápido por status) -->
+<div class="kpi-grid">
+  <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None, setor=setor_filtro or None, q=termo_busca or None) }}"
+     class="kpi-card {% if not status_filtro %}is-active{% endif %}">
+    <div class="kpi-card-label">
+      <span>Total</span>
+      <span class="kpi-dot kpi-dot-total" aria-hidden="true"></span>
+    </div>
+    <div class="kpi-card-value">{{ total_termometros }}</div>
+  </a>
 
+  <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None, setor=setor_filtro or None, q=termo_busca or None, status=None if status_filtro == 'em_dia' else 'em_dia') }}"
+     class="kpi-card {% if status_filtro == 'em_dia' %}is-active{% endif %}">
+    <div class="kpi-card-label">
+      <span>Em dia</span>
+      <span class="kpi-dot kpi-dot-ok" aria-hidden="true"></span>
+    </div>
+    <div class="kpi-card-value text-success">{{ total_em_dia }}</div>
+  </a>
 
+  <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None, setor=setor_filtro or None, q=termo_busca or None, status=None if status_filtro == 'incompletos' else 'incompletos') }}"
+     class="kpi-card {% if status_filtro == 'incompletos' %}is-active{% endif %}">
+    <div class="kpi-card-label">
+      <span>Falta Máx/Mín</span>
+      <span class="kpi-dot kpi-dot-warn" aria-hidden="true"></span>
+    </div>
+    <div class="kpi-card-value text-warning-emphasis">{{ total_incompletos }}</div>
+  </a>
 
-<div class="mb-3 small text-muted d-flex align-items-center gap-3 flex-wrap">
-    <div><span style="font-size: 1.1em; color: #198754;">✅</span> Verificação em dia</div>
-    <div><span style="font-size: 1.1em; color: #ffc107;">⚠️</span> Faltando máx/mín</div>
-    <div><span style="font-size: 1.1em; color: #b02a37;">⛔</span> Sem verificação hoje</div>
+  <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None, setor=setor_filtro or None, q=termo_busca or None, status=None if status_filtro == 'atrasados' else 'atrasados') }}"
+     class="kpi-card {% if status_filtro == 'atrasados' %}is-active{% endif %}">
+    <div class="kpi-card-label">
+      <span>Sem verificação hoje</span>
+      <span class="kpi-dot kpi-dot-danger" aria-hidden="true"></span>
+    </div>
+    <div class="kpi-card-value text-danger">{{ total_atrasados }}</div>
+  </a>
 </div>
 
+<!-- Barra de filtros -->
+<div class="lab-panel p-3 mb-3">
+  <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center justify-content-between gap-3">
+    {% if acesso_global %}
+    <div class="unit-segmented align-self-start" role="group" aria-label="Filtrar por unidade">
+      <a href="{{ url_for('main.index', unidade='TODAS', q=termo_busca or None, status=status_filtro or None) }}"
+         class="unit-seg-btn {% if unidade_ativa == 'TODAS' %}active{% endif %}">
+        Todas
+      </a>
+      {% for u_sigla in unidades_disponiveis %}
+      <a href="{{ url_for('main.index', unidade=u_sigla, q=termo_busca or None, status=status_filtro or None) }}"
+         class="unit-seg-btn {% if unidade_ativa == u_sigla %}active{% endif %}">
+        {{ unidades_labels.get(u_sigla, u_sigla) }}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
 
-<table class="table table-bordered">
-    <thead>
+    <form method="GET" action="{{ url_for('main.index') }}" class="d-flex flex-wrap align-items-center gap-2 flex-grow-1 justify-content-lg-end">
+      {% if acesso_global %}
+      <input type="hidden" name="unidade" value="{{ unidade_ativa }}">
+      {% endif %}
+      {% if status_filtro %}
+      <input type="hidden" name="status" value="{{ status_filtro }}">
+      {% endif %}
+
+      <div class="d-flex align-items-center gap-2 flex-grow-1 flex-sm-grow-0">
+        <label for="filtro-setor" class="small fw-semibold text-secondary mb-0 text-nowrap">Setor:</label>
+        <select id="filtro-setor" name="setor" class="form-select form-select-sm" style="min-width: 165px;" onchange="this.form.submit()">
+          <option value="">Todos os setores</option>
+          {% for setor in setores %}
+          <option value="{{ setor }}" {% if setor == setor_filtro %}selected{% endif %}>{{ setor }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="input-group input-group-sm flex-grow-1 flex-sm-grow-0" style="max-width: 280px;">
+        <input type="search" name="q" class="form-control"
+               placeholder="Buscar identificação ou equipamento..."
+               value="{{ termo_busca or '' }}" aria-label="Buscar termômetro">
+        <button type="submit" class="btn btn-lab-primary">Buscar</button>
+      </div>
+
+      {% if setor_filtro or termo_busca or status_filtro %}
+      <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None) }}"
+         class="btn btn-outline-secondary btn-sm">
+        Limpar
+      </a>
+      {% endif %}
+    </form>
+  </div>
+</div>
+
+{% if termometros %}
+<!-- Tabela Desktop -->
+<div class="lab-panel overflow-hidden d-none d-md-block">
+  <div class="table-responsive">
+    <table class="table lab-table align-middle">
+      <thead>
         <tr>
-            <th>Setor</th>
-            <th>Equipamento</th>
-            <th>Identificação</th>
-            <th>Ações</th>
+          {% if unidade_ativa == 'TODAS' %}
+          <th>Unidade</th>
+          {% endif %}
+          <th>Setor</th>
+          <th>Equipamento</th>
+          <th>Identificação</th>
+          <th>Status Hoje</th>
+          <th class="text-end">Ações</th>
         </tr>
-    </thead>
-    <tbody>
+      </thead>
+      <tbody>
         {% for termo in termometros %}
         <tr>
-            <td>{{ termo.setor }}</td>
-            <td>{{ termo.equipamento }}</td>
-            <td>
-                {{ termo.identificacao }}
-            
-                {% if termo.id in termometros_atrasados %}
-                    <span title="Sem verificação hoje" style="color: #b02a37; font-size: 1.1em;">⛔</span>
-                {% elif termo.id in termometros_incompletos %}
-                    <span title="Falta máx/mín" style="color: #ffc107; font-size: 1.1em;">⚠️</span>
-                {% else %}
-                    <span title="Em dia" style="color: #198754; font-size: 1.1em;">✅</span>
-                {% endif %}
-            </td>
-            
-            
-            <td>
-                <a href="{{ url_for('main.verificar', id=termo.id) }}" class="btn btn-sm btn-success">Verificar</a>
-                <a href="{{ url_for('main.historico', id=termo.id) }}" class="btn btn-sm btn-info">Histórico</a>
-                <a href="{{ url_for('main.gerar_qr', id=termo.id) }}" class="btn btn-sm btn-dark" target="_blank">
-                    📷 QR
-                </a>
-                
-                
-
-                {% if session.get('is_admin') %}
-                <a href="{{ url_for('main.editar_termometro', id=termo.id) }}" class="btn btn-sm btn-warning">Editar</a>
-                <form method="POST" action="{{ url_for('main.excluir_termometro', id=termo.id) }}"
-                    style="display:inline;">
-                    <button type="submit" class="btn btn-sm btn-danger mt-2"
-                        onclick="return confirm('Tem certeza que deseja excluir este termômetro?')">
-                        Excluir Termômetro
-                    </button>
-                </form>
-                {% endif %}
-
-            </td>
+          {% if unidade_ativa == 'TODAS' %}
+          <td>
+            <span class="badge-unit badge-unit-{{ (termo.unidade or 'rj')|lower }}">
+              {{ termo.unidade or 'RJ' }}
+            </span>
+          </td>
+          {% endif %}
+          <td class="fw-medium">{{ termo.setor }}</td>
+          <td>
+            <div class="fw-semibold text-dark">{{ termo.equipamento }}</div>
+            {% if termo.especificacao %}
+            <div class="small text-secondary">{{ termo.especificacao }}</div>
+            {% endif %}
+          </td>
+          <td class="fw-semibold tabular-nums">{{ termo.identificacao }}</td>
+          <td>
+            {% if termo.id in termometros_atrasados %}
+              <span class="status-pill status-pill-danger" title="Sem verificação hoje">⛔ Sem verificação</span>
+            {% elif termo.id in termometros_incompletos %}
+              <span class="status-pill status-pill-warn" title="Faltando temperatura máxima ou mínima">⚠️ Falta Máx/Mín</span>
+            {% else %}
+              <span class="status-pill status-pill-ok" title="Verificação em dia">✅ Em dia</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <div class="action-group justify-content-end">
+              <a href="{{ url_for('main.verificar', id=termo.id) }}" class="btn btn-sm btn-success fw-semibold">Verificar</a>
+              <a href="{{ url_for('main.historico', id=termo.id) }}" class="btn btn-sm btn-outline-primary">Histórico</a>
+              <a href="{{ url_for('main.gerar_qr', id=termo.id) }}" class="btn btn-sm btn-outline-dark" target="_blank" title="Abrir QR Code">QR</a>
+              {% if session.get('is_admin') %}
+              <a href="{{ url_for('main.editar_termometro', id=termo.id) }}" class="btn btn-sm btn-outline-secondary">Editar</a>
+              <form method="POST" action="{{ url_for('main.excluir_termometro', id=termo.id) }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger"
+                        onclick="return confirm('Tem certeza que deseja excluir o termômetro {{ termo.identificacao }} e todas as suas verificações?')">
+                  Excluir
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
         </tr>
         {% endfor %}
-    </tbody>
-</table>
+      </tbody>
+    </table>
+  </div>
+</div>
 
+<!-- Cards Mobile / Tablet compacto -->
+<div class="d-md-none">
+  {% for termo in termometros %}
+  <div class="thermo-mobile-card">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+      <div>
+        <div class="d-flex align-items-center gap-2 flex-wrap">
+          <span class="fw-bold tabular-nums">{{ termo.identificacao }}</span>
+          {% if unidade_ativa == 'TODAS' %}
+          <span class="badge-unit badge-unit-{{ (termo.unidade or 'rj')|lower }}">
+            {{ termo.unidade or 'RJ' }}
+          </span>
+          {% endif %}
+        </div>
+        <div class="fw-semibold text-dark mt-1">{{ termo.equipamento }}</div>
+        <div class="small text-secondary">
+          {{ termo.setor }}{% if termo.especificacao %} · {{ termo.especificacao }}{% endif %}
+        </div>
+      </div>
+
+      <div class="flex-shrink-0">
+        {% if termo.id in termometros_atrasados %}
+          <span class="status-pill status-pill-danger">⛔ Pendente</span>
+        {% elif termo.id in termometros_incompletos %}
+          <span class="status-pill status-pill-warn">⚠️ Máx/Mín</span>
+        {% else %}
+          <span class="status-pill status-pill-ok">✅ Em dia</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="thermo-mobile-actions">
+      <a href="{{ url_for('main.verificar', id=termo.id) }}" class="btn btn-success btn-sm">Verificar</a>
+      <a href="{{ url_for('main.historico', id=termo.id) }}" class="btn btn-outline-primary btn-sm">Histórico</a>
+      <a href="{{ url_for('main.gerar_qr', id=termo.id) }}" class="btn btn-outline-dark btn-sm px-3" target="_blank">QR</a>
+    </div>
+
+    {% if session.get('is_admin') %}
+    <div class="d-flex justify-content-end gap-2 mt-2 pt-2 border-top">
+      <a href="{{ url_for('main.editar_termometro', id=termo.id) }}" class="btn btn-outline-secondary btn-sm">Editar</a>
+      <form method="POST" action="{{ url_for('main.excluir_termometro', id=termo.id) }}" class="d-inline">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-outline-danger btn-sm"
+                onclick="return confirm('Tem certeza que deseja excluir o termômetro {{ termo.identificacao }} e todas as suas verificações?')">
+          Excluir
+        </button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+
+{% else %}
+<div class="lab-panel lab-empty-state">
+  <div class="lab-empty-state-title">Nenhum termômetro encontrado</div>
+  <p class="small mb-3">
+    {% if setor_filtro or termo_busca or status_filtro %}
+      Nenhum equipamento corresponde aos filtros aplicados.
+    {% else %}
+      Ainda não há termômetros cadastrados nesta unidade.
+    {% endif %}
+  </p>
+  <div class="d-flex justify-content-center gap-2 flex-wrap">
+    {% if setor_filtro or termo_busca or status_filtro %}
+    <a href="{{ url_for('main.index', unidade=unidade_ativa if acesso_global else None) }}" class="btn btn-outline-secondary btn-sm">
+      Limpar filtros
+    </a>
+    {% endif %}
+    {% if session.get('usuario_id') %}
+    <a href="{{ url_for('main.cadastrar') }}" class="btn btn-lab-primary btn-sm">+ Cadastrar Termômetro</a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
 {% endblock %}

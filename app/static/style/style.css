@@ -1,38 +1,490 @@
-body {
-    font-family: Arial, sans-serif;
-    margin: 20px;
+/* ==========================================================================
+   Lab Mattos — Sistema de Controle de Temperatura (SGQ MM-05-AT-250)
+   Design System Clínico sobre Bootstrap 5.3
+   ========================================================================== */
+
+:root {
+  --lab-blue: #0047AB;
+  --lab-blue-dark: #003580;
+  --lab-blue-soft: #EEF4FC;
+  --lab-bg: #F4F6F9;
+  --lab-surface: #FFFFFF;
+  --lab-border: #DCE3EC;
+  --lab-border-strong: #C5D0DF;
+  --lab-ink: #0F172A;
+  --lab-muted: #475569;
+  --lab-subtle: #64748B;
+
+  /* Status semânticos */
+  --status-ok-bg: #DCFCE7;
+  --status-ok-ink: #166534;
+  --status-ok-border: #86EFAC;
+
+  --status-warn-bg: #FEF3C7;
+  --status-warn-ink: #92400E;
+  --status-warn-border: #FCD34D;
+
+  --status-danger-bg: #FEE2E2;
+  --status-danger-ink: #991B1B;
+  --status-danger-border: #FCA5A5;
+
+  /* Unidades */
+  --unit-rj-bg: #E0F2FE;
+  --unit-rj-ink: #0369A1;
+  --unit-sp-bg: #E0E7FF;
+  --unit-sp-ink: #3730A3;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-header {
-    margin-bottom: 30px;
+/* Base */
+html, body {
+  min-height: 100%;
+  background-color: var(--lab-bg);
+  color: var(--lab-ink);
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2 {
-    color: #2c3e50;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-table {
-    border-collapse: collapse;
-    width: 100%;
-    margin-top: 10px;
+/* Foco acessível */
+:focus-visible {
+  outline: 2px solid var(--lab-blue);
+  outline-offset: 2px;
 }
 
-table, th, td {
-    border: 1px solid #bdc3c7;
+/* ==========================================================================
+   Navbar e Faixa SGQ
+   ========================================================================== */
+.lab-navbar {
+  background-color: var(--lab-surface);
+  border-bottom: 1px solid var(--lab-border);
+  box-shadow: var(--shadow-sm);
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
 }
 
-th, td {
-    padding: 8px;
-    text-align: center;
+.lab-navbar .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  color: var(--lab-ink);
+  letter-spacing: -0.01em;
 }
 
-form input, form select, form textarea {
-    margin: 5px 0;
-    padding: 5px;
-    width: 300px;
+.lab-navbar .navbar-brand img {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
 }
 
-nav a {
-    margin-right: 15px;
-    text-decoration: none;
+.lab-brand-sub {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--lab-subtle);
+  line-height: 1.1;
+}
+
+.lab-sgq-bar {
+  background-color: var(--lab-blue-soft);
+  border-bottom: 1px solid #D6E4F7;
+  color: var(--lab-blue-dark);
+  font-size: 0.78rem;
+  padding: 0.4rem 0;
+}
+
+.lab-sgq-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+}
+
+.lab-sgq-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  color: var(--lab-muted);
+}
+
+.lab-sgq-items strong {
+  color: var(--lab-ink);
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   Badges de Unidade & Status
+   ========================================================================== */
+.badge-unit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.badge-unit-rj {
+  background-color: var(--unit-rj-bg);
+  color: var(--unit-rj-ink);
+}
+
+.badge-unit-sp {
+  background-color: var(--unit-sp-bg);
+  color: var(--unit-sp-ink);
+}
+
+.badge-unit-all {
+  background-color: #E2E8F0;
+  color: #334155;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.status-pill-ok {
+  background-color: var(--status-ok-bg);
+  color: var(--status-ok-ink);
+  border-color: var(--status-ok-border);
+}
+
+.status-pill-warn {
+  background-color: var(--status-warn-bg);
+  color: var(--status-warn-ink);
+  border-color: var(--status-warn-border);
+}
+
+.status-pill-danger {
+  background-color: var(--status-danger-bg);
+  color: var(--status-danger-ink);
+  border-color: var(--status-danger-border);
+}
+
+/* ==========================================================================
+   Seletor de Unidade (Segmented Control)
+   ========================================================================== */
+.unit-segmented {
+  display: inline-flex;
+  background-color: #E9EEF5;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  gap: 3px;
+}
+
+.unit-segmented .unit-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--lab-muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.35rem 0.75rem;
+  border-radius: 7px;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  white-space: nowrap;
+}
+
+.unit-segmented .unit-seg-btn:hover {
+  color: var(--lab-ink);
+}
+
+.unit-segmented .unit-seg-btn.active {
+  background-color: var(--lab-surface);
+  color: var(--lab-blue);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ==========================================================================
+   Cards de KPI clicáveis (index.html)
+   ========================================================================== */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--lab-surface);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1.05rem;
+  text-decoration: none;
+  color: var(--lab-ink);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  position: relative;
+}
+
+.kpi-card:hover {
+  border-color: var(--lab-border-strong);
+  box-shadow: var(--shadow-md);
+  color: var(--lab-ink);
+}
+
+.kpi-card.is-active {
+  border-color: var(--lab-blue);
+  box-shadow: 0 0 0 2px rgba(0, 71, 171, 0.14);
+}
+
+.kpi-card-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--lab-muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.kpi-card-value {
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.15;
+  margin-top: 0.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.kpi-dot-total { background-color: var(--lab-blue); }
+.kpi-dot-ok { background-color: #16A34A; }
+.kpi-dot-warn { background-color: #D97706; }
+.kpi-dot-danger { background-color: #DC2626; }
+
+@media (max-width: 767.98px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .kpi-card {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .kpi-card-value {
+    font-size: 1.4rem;
+  }
+}
+
+/* ==========================================================================
+   Superfícies, Botões e Formulários
+   ========================================================================== */
+.lab-panel {
+  background-color: var(--lab-surface);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.lab-form-card {
+  max-width: 620px;
+  margin: 0 auto;
+  background-color: var(--lab-surface);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+}
+
+.lab-auth-card {
+  max-width: 420px;
+  margin: 1.5rem auto;
+  background-color: var(--lab-surface);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 2rem 1.75rem;
+}
+
+.btn-lab-primary {
+  background-color: var(--lab-blue);
+  border-color: var(--lab-blue);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.btn-lab-primary:hover,
+.btn-lab-primary:focus {
+  background-color: var(--lab-blue-dark);
+  border-color: var(--lab-blue-dark);
+  color: #FFFFFF;
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.88rem;
+  color: var(--lab-ink);
+  margin-bottom: 0.35rem;
+}
+
+.form-control,
+.form-select {
+  border-color: var(--lab-border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0.55rem 0.75rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--lab-blue);
+  box-shadow: 0 0 0 0.2rem rgba(0, 71, 171, 0.14);
+}
+
+/* Campos grandes de temperatura (amigável a toque/luva) */
+.temp-input {
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  min-height: 46px;
+}
+
+/* ==========================================================================
+   Tabela Desktop & Cards Mobile (index.html / listar_usuarios.html)
+   ========================================================================== */
+.lab-table {
+  margin-bottom: 0;
+}
+
+.lab-table thead th {
+  background-color: #F8FAFC;
+  color: var(--lab-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--lab-border);
+  padding: 0.75rem 0.9rem;
+  white-space: nowrap;
+}
+
+.lab-table tbody td {
+  padding: 0.8rem 0.9rem;
+  vertical-align: middle;
+  border-color: #EDF2F7;
+}
+
+.lab-table tbody tr:hover {
+  background-color: #F8FAFC;
+}
+
+.action-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* Cards mobile para lista de termômetros */
+.thermo-mobile-card {
+  background-color: var(--lab-surface);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.thermo-mobile-card + .thermo-mobile-card {
+  margin-top: 0.75rem;
+}
+
+.thermo-mobile-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.45rem;
+  margin-top: 0.8rem;
+}
+
+.thermo-mobile-actions .btn {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+/* Empty state */
+.lab-empty-state {
+  text-align: center;
+  padding: 2.5rem 1.25rem;
+  color: var(--lab-muted);
+}
+
+.lab-empty-state-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--lab-ink);
+  margin-bottom: 0.35rem;
+}
+
+/* Contexto do equipamento na tela de verificação */
+.equip-context-box {
+  background-color: var(--lab-blue-soft);
+  border: 1px solid #CFE0F7;
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.equip-context-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 1rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 575.98px) {
+  .lab-form-card {
+    padding: 1.15rem;
+  }
+
+  .equip-context-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Rodapé discreto */
+.lab-footer {
+  margin-top: 2.5rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--lab-border);
+  color: var(--lab-subtle);
+  font-size: 0.78rem;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
 }

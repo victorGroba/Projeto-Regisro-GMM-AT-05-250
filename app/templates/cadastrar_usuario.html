@@ -1,12 +1,66 @@
 {% extends 'base.html' %}
+
+{% block title %}Cadastrar Usuário — Controle de Temperatura{% endblock %}
+
 {% block content %}
-<h4>Cadastrar Usuário</h4>
-<form method="POST">
+<div class="lab-form-card">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h4 fw-bold mb-0">Cadastrar Usuário</h1>
+      {% if not acesso_global and usuario_unidade %}
+      <p class="text-secondary small mb-0">O usuário será vinculado automaticamente à unidade <strong>{{ unidades_labels.get(usuario_unidade, usuario_unidade) }}</strong>.</p>
+      {% endif %}
+    </div>
+    <a href="{{ url_for('main.listar_usuarios') }}" class="btn btn-outline-secondary btn-sm">← Voltar</a>
+  </div>
+
+  <form method="POST" novalidate>
     {{ form.hidden_tag() }}
-    {{ form.username.label }} {{ form.username(class="form-control") }}
-    {{ form.senha.label }} {{ form.senha(class="form-control") }}
-    {{ form.is_admin.label }} {{ form.is_admin(class="form-check-input") }}
-    <br>
-    {{ form.submit(class="btn btn-primary") }}
-</form>
+
+    <div class="mb-3">
+      {{ form.username.label(class="form-label") }}
+      {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), autocomplete="off", placeholder="Ex: maria.silva") }}
+      {% for error in form.username.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="mb-3">
+      {{ form.senha.label(class="form-label") }}
+      {{ form.senha(class="form-control" + (" is-invalid" if form.senha.errors else ""), autocomplete="new-password", placeholder="Mínimo 6 caracteres") }}
+      {% for error in form.senha.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    {% if acesso_global %}
+    <div class="mb-3" id="usuario-unidade-group">
+      {{ form.unidade.label(class="form-label") }}
+      {{ form.unidade(class="form-select" + (" is-invalid" if form.unidade.errors else "")) }}
+      {% for error in form.unidade.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="mb-3">
+      <div class="form-check">
+        {{ form.is_admin(class="form-check-input", id="is-admin-check") }}
+        {{ form.is_admin.label(class="form-check-label", for="is-admin-check") }}
+      </div>
+      {% if acesso_global %}
+      <div class="form-check mt-2">
+        {{ form.acesso_global(class="form-check-input", id="acesso-global-check") }}
+        {{ form.acesso_global.label(class="form-check-label", for="acesso-global-check") }}
+        <div class="form-text">Permite visualizar e gerenciar termômetros e usuários de RJ e SP.</div>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-4">
+      <a href="{{ url_for('main.listar_usuarios') }}" class="btn btn-outline-secondary">Cancelar</a>
+      {{ form.submit(class="btn btn-lab-primary px-4") }}
+    </div>
+  </form>
+</div>
 {% endblock %}

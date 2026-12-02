@@ -1,110 +1,134 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 
 <head>
   <meta charset="UTF-8">
-  <title>Controle de Temperatura</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Controle de Temperatura — SGQ{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <style>
-    .header {
-      border-bottom: 2px solid #000;
-      padding-bottom: 10px;
-      margin-bottom: 20px;
-    }
-
-    .header img {
-      max-height: 80px;
-      width: auto;
-    }
-
-    .dados-fixos {
-      font-size: 14px;
-    }
-  </style>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css') }}">
+  {% block extra_head %}{% endblock %}
 </head>
 
 <body>
-  {% if session.get('usuario_id') %}
-  <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom px-3 mb-3">
-    <div class="container-fluid">
+  <nav class="navbar navbar-expand-lg lab-navbar sticky-top no-print">
+    <div class="container">
       <a class="navbar-brand" href="{{ url_for('main.index') }}">
-        <!-- Ícone ou logo opcional -->
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo" height="30" class="me-2">
-        Controle de Temperatura
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo Lab Mattos">
+        <span>
+          Controle de Temperatura
+          <span class="lab-brand-sub">Sistema de Gestão da Qualidade</span>
+        </span>
       </a>
-  
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-        aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
+        aria-controls="navbarMain" aria-expanded="false" aria-label="Abrir navegação">
         <span class="navbar-toggler-icon"></span>
       </button>
-  
-      <div class="collapse navbar-collapse justify-content-end" id="navbarContent">
+
+      <div class="collapse navbar-collapse" id="navbarMain">
         {% if session.get('usuario_id') %}
-          <span class="navbar-text me-3">
-            Logado como: <strong>{{ session.get('usuario_nome') }}</strong>
-            {% if session.get('is_admin') %}
-              <span class="badge bg-primary ms-2">Admin</span>
-            {% endif %}
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3">
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint == 'main.index' %}active fw-semibold text-primary{% endif %}"
+               href="{{ url_for('main.index') }}">Termômetros</a>
+          </li>
+          {% if session.get('is_admin') %}
+          <li class="nav-item">
+            <a class="nav-link {% if request.endpoint in ('main.listar_usuarios', 'main.cadastrar_usuario', 'main.resetar_senha') %}active fw-semibold text-primary{% endif %}"
+               href="{{ url_for('main.listar_usuarios') }}">Usuários</a>
+          </li>
+          {% endif %}
+        </ul>
+
+        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 gap-lg-3">
+          {% if acesso_global %}
+          <div class="unit-segmented" role="group" aria-label="Alternar unidade">
+            <a href="{{ url_for('main.selecionar_unidade', unidade='TODAS') }}"
+               class="unit-seg-btn {% if unidade_ativa == 'TODAS' %}active{% endif %}">Todas</a>
+            {% for u_sigla in unidades_disponiveis %}
+            <a href="{{ url_for('main.selecionar_unidade', unidade=u_sigla) }}"
+               class="unit-seg-btn {% if unidade_ativa == u_sigla %}active{% endif %}">{{ u_sigla }}</a>
+            {% endfor %}
+          </div>
+          {% elif usuario_unidade %}
+          <span class="badge-unit badge-unit-{{ usuario_unidade|lower }}">
+            Unidade: {{ usuario_unidade }}
           </span>
-          <a href="{{ url_for('main.logout') }}" class="btn btn-outline-secondary btn-sm">Sair</a>
+          {% endif %}
+
+          <div class="d-flex align-items-center gap-2 flex-wrap">
+            <span class="small text-secondary">
+              <strong class="text-dark">{{ usuario_atual.username if usuario_atual else session.get('usuario_nome') }}</strong>
+              {% if usuario_atual and usuario_atual.perfil_label %}
+                <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-1">{{ usuario_atual.perfil_label }}</span>
+              {% elif session.get('is_admin') %}
+                <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle ms-1">Admin</span>
+              {% endif %}
+            </span>
+            <a href="{{ url_for('main.logout') }}" class="btn btn-outline-secondary btn-sm">Sair</a>
+          </div>
+        </div>
         {% else %}
-          <a href="{{ url_for('main.login') }}" class="btn btn-outline-primary btn-sm">Entrar</a>
+        <div class="ms-auto">
+          <a href="{{ url_for('main.login') }}" class="btn btn-lab-primary btn-sm">Entrar</a>
+        </div>
         {% endif %}
       </div>
     </div>
   </nav>
-  
-{% else %}
-<nav class="navbar navbar-light bg-light border-bottom px-3 mb-3">
-    <div class="container-fluid d-flex justify-content-end">
-        <a href="{{ url_for('main.login') }}" class="btn btn-outline-primary btn-sm">Entrar</a>
-    </div>
-</nav>
-{% endif %}
 
-  <div class="header container py-3">
-    <div class="row justify-content-center align-items-center">
-
-      <div class="col-12 col-md-2 mb-3 mb-md-0 text-center">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo">
-      </div>
-
-      <div class="col-12 col-md-8 text-center">
-        <h5>Sistema de Gestão da Qualidade</h5>
-        <h3>Controle de Temperaturas</h3>
-        <div class="dados-fixos d-flex flex-wrap justify-content-center gap-4 mt-3">
-          <span><strong>ID:</strong> MM-05-AT-250</span>
+  {% block sgq_bar %}
+  <div class="lab-sgq-bar no-print">
+    <div class="container">
+      <div class="lab-sgq-meta">
+        <div class="lab-sgq-items">
+          <span><strong>Documento:</strong> MM-05-AT-250</span>
           <span><strong>Revisão:</strong> 03</span>
-          <span><strong>Data de Aprovação:</strong> 25/09/2023</span>
-          <span><strong>Páginas:</strong> 1/1</span>
+          <span><strong>Aprovação:</strong> 25/09/2023</span>
         </div>
+        {% if session.get('usuario_id') %}
+        <div class="small fw-semibold">
+          {% if unidade_ativa == 'TODAS' %}
+            Exibindo: RJ e SP
+          {% elif unidade_ativa in unidades_labels %}
+            {{ unidades_labels[unidade_ativa] }}
+          {% endif %}
+        </div>
+        {% endif %}
       </div>
-
     </div>
   </div>
+  {% endblock %}
 
-
-
-
-  <div class="container mt-4">
-    <h2 class="mb-4 text-center">Controle de Temperatura</h2>
-    {% with messages = get_flashed_messages() %}
-    {% if messages %}
-    <div class="alert alert-info">{{ messages[0] }}</div>
-    {% endif %}
+  <main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-3 no-print">
+          {% for category, message in messages %}
+            {% set bs_cat = 'danger' if category == 'error' else ('info' if category == 'message' else category) %}
+            <div class="alert alert-{{ bs_cat }} alert-dismissible fade show shadow-sm mb-2" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
     {% endwith %}
+
     {% block content %}{% endblock %}
-  </div>
+  </main>
 
-  {% if session.get('usuario_id') %}
-    <a href="{{ url_for('main.logout') }}" class="btn btn-danger">Logout ({{ session.get('usuario_nome') }})</a>
-{% else %}
-    <a href="{{ url_for('main.login') }}" class="btn btn-primary">Login</a>
-{% endif %}
-
- 
+  <footer class="lab-footer no-print">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Sistema de Gestão da Qualidade — Controle de Temperaturas (MM-05-AT-250)</span>
+      <span>Unidades RJ &amp; SP</span>
+    </div>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
 </body>
 
 </html>

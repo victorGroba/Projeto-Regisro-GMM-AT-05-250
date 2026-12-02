@@ -2,429 +2,700 @@
 <html lang="pt-BR">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Controle de Temperatura - Carta Controle</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carta Controle — {{ termometro.identificacao }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            font-size: 11px;
-            margin: 10px;
-            color: #333;
-        }
+  <style>
+    body {
+      background-color: var(--lab-bg);
+      color: var(--lab-ink);
+      font-size: 13px;
+    }
 
-        .container {
-            max-width: 1200px; /* Aumentei um pouco para caber a tabela grande */
-            margin: auto;
-            padding: 10px;
-        }
+    .cc-page-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 1rem;
+    }
 
-        /* Cabeçalho e Título */
-        .title-header {
-            display: flex;
-            border: 1px solid #000;
-            margin-bottom: 10px;
-        }
+    .cc-tabs-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
 
-        .title-header>div {
-            border-right: 1px solid #000;
-            flex: 1;
-            text-align: center;
-            padding: 5px;
-        }
+    .cc-tabs-wrap .nav-tabs {
+      flex-wrap: nowrap;
+      border-bottom-color: var(--lab-border);
+    }
 
-        .title-header>div:last-child {
-            border-right: none;
-        }
+    .cc-tabs-wrap .nav-link {
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--lab-muted);
+      border-radius: 8px 8px 0 0;
+    }
 
-        .title-header h3,
-        .title-header p {
-            margin: 0;
-            font-size: 10px;
-        }
+    .cc-tabs-wrap .nav-link.active {
+      color: var(--lab-blue);
+      border-color: var(--lab-border) var(--lab-border) #fff;
+    }
 
-        .header,
-        .footer,
-        .side-info {
-            font-size: 11px;
-        }
+    .bloco-impressao {
+      background: #FFFFFF;
+      border: 1px solid var(--lab-border);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
 
-        /* Tabela Carta Controle */
-        table.tabela-modelo {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 10px; /* Fonte menor para caber tudo */
-        }
+    /* Cabeçalho SGQ formal */
+    .cc-sgq-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 0.65rem;
+    }
 
-        table.tabela-modelo th,
-        table.tabela-modelo td {
-            border: 1px solid black;
-            padding: 4px;
-            text-align: center;
-        }
+    .cc-sgq-header img {
+      height: 42px;
+      width: auto;
+    }
 
-        table.tabela-modelo th {
-            background-color: #dceeff; /* Azulzinho claro para destaque */
-            font-weight: bold;
-            vertical-align: middle;
-        }
+    .cc-sgq-title {
+      color: var(--lab-blue);
+      font-weight: 700;
+      text-align: right;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+    }
 
-        /* Cores das colunas estatísticas para facilitar leitura */
-        .col-nc { background-color: #ffe6e6; } /* Vermelho claro */
-        .col-na { background-color: #fff5cc; } /* Amarelo claro */
-        .col-s  { background-color: #e6fffa; } /* Verde claro */
+    .title-header {
+      display: grid;
+      grid-template-columns: 2.2fr 1fr 0.7fr 0.7fr 0.8fr;
+      border: 1px solid #1E293B;
+      margin-bottom: 0.9rem;
+    }
 
-        .legend-list {
-            list-style: none;
-            padding-left: 0;
-            font-size: 10px;
-        }
+    .title-header > div {
+      border-right: 1px solid #1E293B;
+      padding: 0.4rem 0.55rem;
+      text-align: center;
+    }
 
-        .main-content {
-            display: flex;
-            flex-direction: column; /* Mudei para coluna para o gráfico ficar em cima */
-            gap: 20px;
-        }
+    .title-header > div:last-child {
+      border-right: none;
+    }
 
-        .chart-container {
-            width: 100%;
-            height: 350px;
-            border: 1px solid #ddd;
-            padding: 10px;
-            margin-bottom: 15px;
-            background: #fff;
-        }
+    .title-header .th-lbl {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #475569;
+      text-align: left;
+      margin-bottom: 2px;
+    }
 
-        .data-section {
-            display: flex;
-            gap: 20px;
-        }
+    .title-header .th-val {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--lab-blue);
+      margin: 0;
+    }
 
-        .table-wrapper {
-            flex: 1;
-            overflow-x: auto;
-        }
+    /* Gráfico */
+    .chart-container {
+      width: 100%;
+      height: 320px;
+      border: 1px solid var(--lab-border);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem;
+      margin-bottom: 1rem;
+      background: #FFFFFF;
+      position: relative;
+    }
 
-        .info-side {
-            width: 220px;
-            flex-shrink: 0;
-            border-left: 1px solid #ddd;
-            padding-left: 15px;
-        }
+    .chart-print-img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
 
-        .bloco-impressao {
-            border: 1px solid #ddd;
-            padding: 10px;
-            margin-top: 10px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
-            background: white;
-        }
+    /* Seção de tabela + metadados laterais */
+    .data-section {
+      display: flex;
+      gap: 1rem;
+      align-items: flex-start;
+    }
 
-        .footer {
-            margin-top: 10px;
-            border-top: 1px solid #000;
-            padding-top: 5px;
-        }
+    .table-wrapper {
+      flex: 1;
+      min-width: 0;
+      overflow-x: auto;
+    }
 
-        @media print {
-            .no-print {
-                display: none !important;
-            }
-            .container {
-                max-width: 100%;
-                border: none;
-                box-shadow: none;
-                padding: 0;
-            }
-            .chart-container {
-                height: 300px; /* Ajuste para impressão */
-            }
-            body {
-                margin: 0;
-                font-size: 10px;
-            }
-            /* Forçar impressão de cores de fundo */
-            table th, .col-nc, .col-na, .col-s {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-        }
-    </style>
+    .info-side {
+      width: 225px;
+      flex-shrink: 0;
+      border-left: 1px solid var(--lab-border);
+      padding-left: 1rem;
+      font-size: 0.82rem;
+    }
+
+    /* Tabela Carta Controle */
+    table.tabela-modelo {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.tabela-modelo th,
+    table.tabela-modelo td {
+      border: 1px solid #334155;
+      padding: 4px 5px;
+      text-align: center;
+      vertical-align: middle;
+    }
+
+    table.tabela-modelo th {
+      background-color: #DCEEFF;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    .col-nc { background-color: #FFE6E6; }
+    .col-na { background-color: #FFF5CC; }
+    .col-s  { background-color: #E6FFFA; }
+
+    .legend-list {
+      list-style: none;
+      padding-left: 0;
+      margin-bottom: 0;
+      font-size: 0.78rem;
+      line-height: 1.6;
+    }
+
+    .cc-footer {
+      margin-top: 1rem;
+      border-top: 1px solid #1E293B;
+      padding-top: 0.65rem;
+      font-size: 0.8rem;
+    }
+
+    /* Responsividade Mobile / Tablet */
+    @media (max-width: 991.98px) {
+      .cc-page-shell {
+        padding: 0.75rem;
+      }
+
+      .bloco-impressao {
+        padding: 0.9rem;
+      }
+
+      .title-header {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .title-header > div {
+        border-bottom: 1px solid #1E293B;
+      }
+
+      .title-header > div:first-child {
+        grid-column: 1 / -1;
+        border-right: none;
+      }
+
+      .data-section {
+        flex-direction: column;
+      }
+
+      .info-side {
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid var(--lab-border);
+        padding-left: 0;
+        padding-top: 0.9rem;
+      }
+
+      .chart-container {
+        height: 260px;
+      }
+    }
+
+    /* Impressão A4 Paisagem */
+    @page {
+      size: A4 landscape;
+      margin: 10mm;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+
+      body {
+        background: #FFFFFF !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 9.5px;
+      }
+
+      .cc-page-shell {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .bloco-impressao {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+      }
+
+      .title-header {
+        grid-template-columns: 2.2fr 1fr 0.7fr 0.7fr 0.8fr !important;
+        break-inside: avoid;
+      }
+
+      .title-header > div {
+        border-bottom: none !important;
+        border-right: 1px solid #000 !important;
+        padding: 3px 5px;
+      }
+
+      .title-header > div:last-child {
+        border-right: none !important;
+      }
+
+      .chart-container {
+        height: 225px !important;
+        padding: 4px !important;
+        margin-bottom: 8px !important;
+        break-inside: avoid;
+      }
+
+      .chart-container.has-print-img canvas {
+        display: none !important;
+      }
+
+      .chart-container.has-print-img .chart-print-img {
+        display: block !important;
+      }
+
+      .data-section {
+        display: flex !important;
+        flex-direction: row !important;
+        gap: 10px !important;
+      }
+
+      .table-wrapper {
+        overflow: visible !important;
+      }
+
+      .info-side {
+        width: 185px !important;
+        border-left: 1px solid #94A3B8 !important;
+        border-top: none !important;
+        padding-left: 8px !important;
+        padding-top: 0 !important;
+        font-size: 9px !important;
+      }
+
+      table.tabela-modelo {
+        font-size: 8.5px !important;
+      }
+
+      table.tabela-modelo th,
+      table.tabela-modelo td {
+        padding: 2.5px 3px !important;
+        border-color: #000 !important;
+      }
+
+      table.tabela-modelo tr {
+        break-inside: avoid;
+      }
+
+      .cc-footer {
+        break-inside: avoid;
+        font-size: 9px !important;
+        margin-top: 8px !important;
+      }
+
+      table.tabela-modelo th,
+      .col-nc,
+      .col-na,
+      .col-s {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
 </head>
 
 <body>
-
-    <ul class="nav nav-tabs no-print mb-3" id="mesTabs" role="tablist">
-        {% for mes_ano, dados in historico_mensal.items() %}
-        <li class="nav-item" role="presentation">
-            <button class="nav-link {% if loop.first %}active{% endif %}" id="tab-{{ loop.index }}" data-bs-toggle="tab"
-                data-bs-target="#mes-{{ loop.index }}" type="button" role="tab" onclick="carregarGrafico('{{ loop.index }}', '{{ termometro.id }}', '{{ mes_ano|replace('/', '-') }}')">
-                {{ mes_ano }}
-            </button>
-        </li>
-        {% endfor %}
-    </ul>
-
-    <div class="tab-content">
-        {% for mes_ano, dados in historico_mensal.items() %}
-        {% set media = dados.media %}
-        {% set desvio = dados.desvio %}
-        {% set lista = dados.lista %}
-
-        <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="mes-{{ loop.index }}" role="tabpanel">
-            <div class="container bloco-impressao">
-
-                <div class="no-print mb-2 d-flex justify-content-between">
-                    <div>
-                        <a href="{{ url_for('main.index') }}" class="btn btn-secondary btn-sm">← Voltar</a>
-                    </div>
-                    <div>
-                        <button onclick="window.print()" class="btn btn-success btn-sm">🖨 Imprimir Carta Controle</button>
-                    </div>
-                </div>
-
-                <div class="header d-flex justify-content-between align-items-center mb-2">
-                    <div class="d-flex align-items-center">
-                        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo"
-                            style="height:40px;margin-right:10px;">
-                    </div>
-                    <div style="color:#0047AB; text-align: right; font-weight:bold;">
-                        SISTEMA DA GESTÃO DE QUALIDADE
-                    </div>
-                </div>
-
-                <div class="title-header">
-                    <div>
-                        <h3 style="text-align: left;">Título</h3>
-                        <p style="color: #0047AB; font-weight: bold;">CARTA CONTROLE DE TEMPERATURA</p>
-                    </div>
-                    <div>
-                        <h3 style="text-align: left;">Identificação</h3>
-                        <p style="color: #0047AB;">MM-05-AT-483</p> </div>
-                    <div>
-                        <h3 style="text-align: left;">Revisão</h3>
-                        <p style="color: #0047AB;">03</p>
-                    </div>
-                    <div>
-                        <h3 style="text-align: left;">Pág</h3>
-                        <p style="color: #0047AB;">1/1</p>
-                    </div>
-                </div>
-
-                <div class="main-content">
-                    
-                    <div class="chart-container">
-                        <canvas id="chart-{{ loop.index }}"></canvas>
-                        <input type="hidden" id="loaded-{{ loop.index }}" value="false">
-                    </div>
-
-                    <div class="data-section">
-                        
-                        <div class="table-wrapper">
-                            <h5 style="color: #0047AB; font-size: 12px; margin-bottom: 5px;">
-                                Histórico: {{ mes_ano }} | Média: {{ "%.2f"|format(media) }} | Desvio Padrão: {{ "%.4f"|format(desvio) }}
-                            </h5>
-                            
-                            <table class="tabela-modelo">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Data</th>
-                                        <th>Resultado (°C)</th>
-                                        <th>Média</th>
-                                        <th>Desvio Padrão</th>
-                                        
-                                        <th class="col-nc">NC Inf<br>(-3S)</th>
-                                        <th class="col-na">NA Inf<br>(-2S)</th>
-                                        <th class="col-s">(-1S)</th>
-                                        
-                                        <th class="col-s">(+1S)</th>
-                                        <th class="col-na">NA Sup<br>(+2S)</th>
-                                        <th class="col-nc">NC Sup<br>(+3S)</th>
-                                        
-                                        <th>Ação Corretiva / Obs</th>
-                                        <th>Analista</th>
-                                        
-                                        {% if session.get('is_admin') %}
-                                        <th class="no-print">Ações</th>
-                                        {% endif %}
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {% for v in lista %}
-                                    <tr>
-                                        <td>{{ loop.index }}</td>
-                                        <td>{{ v.get_data_hora_sp().strftime('%d/%m/%Y') }}</td>
-                                        
-                                        <td style="font-weight: bold;">
-                                            {{ v.temperatura_atual }}
-                                        </td>
-
-                                        <td>{{ "%.2f"|format(media) }}</td>
-                                        <td>{{ "%.3f"|format(desvio) }}</td>
-
-                                        <td class="col-nc">{{ "%.2f"|format(media - 3*desvio) }}</td>
-                                        <td class="col-na">{{ "%.2f"|format(media - 2*desvio) }}</td>
-                                        <td class="col-s">{{ "%.2f"|format(media - 1*desvio) }}</td>
-                                        
-                                        <td class="col-s">{{ "%.2f"|format(media + 1*desvio) }}</td>
-                                        <td class="col-na">{{ "%.2f"|format(media + 2*desvio) }}</td>
-                                        <td class="col-nc">{{ "%.2f"|format(media + 3*desvio) }}</td>
-
-                                        <td style="text-align: left; font-size: 9px;">{{ v.observacao or '' }}</td>
-                                        
-                                        <td>{{ v.responsavel }}</td>
-
-                                        {% if session.get('is_admin') %}
-                                        <td class="no-print">
-                                            <form method="POST" action="{{ url_for('main.excluir_verificacao', id=v.id) }}" style="display:inline;">
-                                                <button type="submit" class="btn btn-danger btn-sm" style="padding: 0px 4px; font-size: 9px;" onclick="return confirm('Excluir?')">X</button>
-                                            </form>
-                                        </td>
-                                        {% endif %}
-                                    </tr>
-                                    {% endfor %}
-                                    
-                                    {% if lista|length < 10 %}
-                                        {% for i in range(10 - lista|length) %}
-                                        <tr>
-                                            <td>-</td><td></td><td></td><td></td><td></td>
-                                            <td class="col-nc"></td><td class="col-na"></td><td class="col-s"></td>
-                                            <td class="col-s"></td><td class="col-na"></td><td class="col-nc"></td>
-                                            <td></td><td></td>
-                                            {% if session.get('is_admin') %}<td class="no-print"></td>{% endif %}
-                                        </tr>
-                                        {% endfor %}
-                                    {% endif %}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        <div class="info-side">
-                            <div class="mb-2"><strong>Setor:</strong> {{ termometro.setor }}</div>
-                            <div class="mb-2"><strong>Equipamento:</strong><br> {{ termometro.equipamento }}</div>
-                            <div class="mb-2"><strong>Especificação:</strong><br> {{ termometro.especificacao }}</div>
-                            <hr>
-                            <div class="mb-2"><strong>Termômetro:</strong> {{ termometro.identificacao }}</div>
-                            <div class="mb-2"><strong>Padrão:</strong> {{ termometro.padrao_identificacao }}</div>
-                            <hr>
-                            <div class="legend-section">
-                                <div class="legend-title"><strong>Legenda do Gráfico:</strong></div>
-                                <ul class="legend-list">
-                                    <li><span style="color:black">●</span> Resultado</li>
-                                    <li><span style="color:orange">---</span> Média</li>
-                                    <li><span style="color:red">―</span> Limite Controle (3S)</li>
-                                    <li><span style="color:#FFD700">―</span> Limite Alerta (2S)</li>
-                                    <li><span style="color:green">―</span> 1 Sigma (1S)</li>
-                                </ul>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="footer">
-                    <div class="d-flex justify-content-between">
-                        <div>
-                            <strong>Análise Crítica:</strong><br>
-                            (&nbsp;&nbsp;) Aprovado<br>
-                            (&nbsp;&nbsp;) Reprovado
-                        </div>
-                        <div>
-                            <strong>Visto Gestor / Data:</strong><br>
-                            __________________________  ___/___/___
-                        </div>
-                    </div>
-                    <div class="small mt-2" style="font-style: italic;">
-                        * Nota: O desvio padrão é calculado com base nas amostras do mês corrente.
-                    </div>
-                </div>
-
-            </div>
+  <div class="cc-page-shell">
+    <!-- Barra superior de tela -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 no-print">
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm">← Voltar</a>
+        <div>
+          <span class="fw-bold fs-6">{{ termometro.identificacao }}</span>
+          <span class="text-secondary small ms-1">{{ termometro.equipamento }}</span>
         </div>
-        {% endfor %}
+        <span class="badge-unit badge-unit-{{ (termometro.unidade or 'rj')|lower }}">
+          {{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}
+        </span>
+      </div>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('main.verificar', id=termometro.id) }}" class="btn btn-success btn-sm fw-semibold">
+          + Nova Leitura
+        </a>
+        <a href="{{ url_for('main.exportar_excel', id=termometro.id) }}" class="btn btn-outline-secondary btn-sm">
+          Exportar Excel
+        </a>
+        {% if historico_mensal %}
+        <button type="button" onclick="prepararEImprimir()" class="btn btn-lab-primary btn-sm">
+          Imprimir Carta Controle
+        </button>
+        {% endif %}
+      </div>
     </div>
 
-    <script>
-        // Função chamada ao clicar na aba ou ao carregar a página
-        function carregarGrafico(index, termoId, mesAno) {
-            const canvasId = `chart-${index}`;
-            const loadedId = `loaded-${index}`;
-            const isLoaded = document.getElementById(loadedId).value;
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="mb-3 no-print">
+          {% for category, message in messages %}
+            {% set bs_cat = 'danger' if category == 'error' else ('info' if category == 'message' else category) %}
+            <div class="alert alert-{{ bs_cat }} alert-dismissible fade show shadow-sm mb-2 py-2" role="alert">
+              {{ message }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
 
-            // Se já carregou, não faz nada
-            if (isLoaded === "true") return;
+    {% if historico_mensal %}
+    <!-- Abas mensais -->
+    <div class="cc-tabs-wrap no-print mb-3">
+      <ul class="nav nav-tabs" id="mesTabs" role="tablist">
+        {% for mes_ano, dados in historico_mensal.items() %}
+        <li class="nav-item" role="presentation">
+          <button
+            class="nav-link {% if loop.first %}active{% endif %}"
+            id="tab-{{ loop.index }}"
+            data-bs-toggle="tab"
+            data-bs-target="#mes-{{ loop.index }}"
+            data-index="{{ loop.index }}"
+            data-termo="{{ termometro.id }}"
+            data-mes="{{ mes_ano|replace('/', '-') }}"
+            type="button"
+            role="tab">
+            {{ mes_ano }}
+          </button>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
 
-            // Chama a rota do backend que devolve o JSON pronto para o Chart.js
-            // Obs: A rota no routes.py deve ser algo como /dados_carta_controle/<id>/<mes_ano>
-            // O replace de barras por traços no HTML ajuda a passar na URL
-            fetch(`/dados_carta_controle/${termoId}/${mesAno}`)
-                .then(response => response.json())
-                .then(dados => {
-                    const ctx = document.getElementById(canvasId).getContext('2d');
-                    
-                    new Chart(ctx, {
-                        type: 'line',
-                        data: {
-                            labels: dados.labels,
-                            datasets: dados.datasets.map(ds => ({
-                                ...ds,
-                                fill: false,
-                                pointRadius: 3,
-                                pointHoverRadius: 5
-                            }))
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            interaction: {
-                                intersect: false,
-                                mode: 'index',
-                            },
-                            plugins: {
-                                legend: {
-                                    position: 'bottom',
-                                    labels: { boxWidth: 12, font: { size: 10 } }
-                                },
-                                title: {
-                                    display: true,
-                                    text: `Carta Controle - ${mesAno}`
-                                }
-                            },
-                            scales: {
-                                y: {
-                                    title: { display: true, text: 'Temperatura (°C)' },
-                                    ticks: { stepSize: 0.5 } // Ajuda na visualização
-                                }
-                            }
-                        }
-                    });
+    <div class="tab-content">
+      {% for mes_ano, dados in historico_mensal.items() %}
+      {% set media = dados.media %}
+      {% set desvio = dados.desvio %}
+      {% set lista = dados.lista %}
 
-                    // Marca como carregado para não chamar a API de novo
-                    document.getElementById(loadedId).value = "true";
-                })
-                .catch(err => console.error("Erro ao carregar gráfico:", err));
+      <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="mes-{{ loop.index }}" role="tabpanel">
+        <div class="bloco-impressao">
+          <!-- Cabeçalho SGQ -->
+          <div class="cc-sgq-header">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo Lab Mattos">
+            <div class="cc-sgq-title">
+              SISTEMA DA GESTÃO DE QUALIDADE
+            </div>
+          </div>
+
+          <div class="title-header">
+            <div>
+              <div class="th-lbl">Título</div>
+              <p class="th-val">CARTA CONTROLE DE TEMPERATURA</p>
+            </div>
+            <div>
+              <div class="th-lbl">Identificação</div>
+              <p class="th-val">MM-05-AT-483</p>
+            </div>
+            <div>
+              <div class="th-lbl">Unidade</div>
+              <p class="th-val">{{ termometro.unidade or 'RJ' }}</p>
+            </div>
+            <div>
+              <div class="th-lbl">Revisão</div>
+              <p class="th-val">03</p>
+            </div>
+            <div>
+              <div class="th-lbl">Pág</div>
+              <p class="th-val">1/1</p>
+            </div>
+          </div>
+
+          <!-- Gráfico -->
+          <div class="chart-container" id="chart-wrap-{{ loop.index }}">
+            <canvas id="chart-{{ loop.index }}"></canvas>
+            <img id="chart-img-{{ loop.index }}" class="chart-print-img" alt="Gráfico Carta Controle {{ mes_ano }}">
+            <input type="hidden" id="loaded-{{ loop.index }}" value="false">
+          </div>
+
+          <!-- Tabela + Metadados -->
+          <div class="data-section">
+            <div class="table-wrapper">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <strong style="color: var(--lab-blue); font-size: 0.85rem;">
+                  Período: {{ mes_ano }} &nbsp;|&nbsp; Média: {{ "%.2f"|format(media) }} °C &nbsp;|&nbsp; Desvio Padrão: {{ "%.4f"|format(desvio) }}
+                </strong>
+                <span class="small text-secondary no-print">{{ lista|length }} registro(s)</span>
+              </div>
+
+              <table class="tabela-modelo">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Data</th>
+                    <th>Resultado (°C)</th>
+                    <th>Média</th>
+                    <th>Desvio Padrão</th>
+                    <th class="col-nc">NC Inf<br>(-3S)</th>
+                    <th class="col-na">NA Inf<br>(-2S)</th>
+                    <th class="col-s">(-1S)</th>
+                    <th class="col-s">(+1S)</th>
+                    <th class="col-na">NA Sup<br>(+2S)</th>
+                    <th class="col-nc">NC Sup<br>(+3S)</th>
+                    <th>Ação Corretiva / Obs</th>
+                    <th>Analista</th>
+                    {% if session.get('is_admin') %}
+                    <th class="no-print">Ações</th>
+                    {% endif %}
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for v in lista %}
+                  <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ v.get_data_hora_sp().strftime('%d/%m/%Y') }}</td>
+                    <td class="fw-bold">{{ v.temperatura_atual }}</td>
+                    <td>{{ "%.2f"|format(media) }}</td>
+                    <td>{{ "%.3f"|format(desvio) }}</td>
+                    <td class="col-nc">{{ "%.2f"|format(media - 3*desvio) }}</td>
+                    <td class="col-na">{{ "%.2f"|format(media - 2*desvio) }}</td>
+                    <td class="col-s">{{ "%.2f"|format(media - 1*desvio) }}</td>
+                    <td class="col-s">{{ "%.2f"|format(media + 1*desvio) }}</td>
+                    <td class="col-na">{{ "%.2f"|format(media + 2*desvio) }}</td>
+                    <td class="col-nc">{{ "%.2f"|format(media + 3*desvio) }}</td>
+                    <td style="text-align: left; font-size: 9.5px;">{{ v.observacao or '' }}</td>
+                    <td>{{ v.responsavel }}</td>
+                    {% if session.get('is_admin') %}
+                    <td class="no-print text-nowrap">
+                      <a href="{{ url_for('main.editar_verificacao', id=v.id) }}"
+                         class="btn btn-outline-secondary btn-sm py-0 px-1" style="font-size: 10px;" title="Editar">Editar</a>
+                      <form method="POST" action="{{ url_for('main.excluir_verificacao', id=v.id) }}" class="d-inline">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm py-0 px-1" style="font-size: 10px;"
+                                onclick="return confirm('Deseja excluir esta verificação?')" title="Excluir">X</button>
+                      </form>
+                    </td>
+                    {% endif %}
+                  </tr>
+                  {% endfor %}
+
+                  {% if lista|length < 10 %}
+                    {% for i in range(10 - lista|length) %}
+                    <tr>
+                      <td>-</td><td></td><td></td><td></td><td></td>
+                      <td class="col-nc"></td><td class="col-na"></td><td class="col-s"></td>
+                      <td class="col-s"></td><td class="col-na"></td><td class="col-nc"></td>
+                      <td></td><td></td>
+                      {% if session.get('is_admin') %}<td class="no-print"></td>{% endif %}
+                    </tr>
+                    {% endfor %}
+                  {% endif %}
+                </tbody>
+              </table>
+            </div>
+
+            <aside class="info-side">
+              <div class="mb-2"><strong>Unidade:</strong> {{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</div>
+              <div class="mb-2"><strong>Setor:</strong> {{ termometro.setor }}</div>
+              <div class="mb-2"><strong>Equipamento:</strong><br>{{ termometro.equipamento }}</div>
+              <div class="mb-2"><strong>Especificação:</strong><br>{{ termometro.especificacao or '—' }}</div>
+              <hr class="my-2">
+              <div class="mb-2"><strong>Termômetro:</strong> {{ termometro.identificacao }}</div>
+              <div class="mb-2"><strong>Padrão:</strong> {{ termometro.padrao_identificacao or '—' }}</div>
+              <hr class="my-2">
+              <div>
+                <div class="fw-bold mb-1">Legenda do Gráfico:</div>
+                <ul class="legend-list">
+                  <li><span style="color:#000">●</span> Resultado</li>
+                  <li><span style="color:orange">---</span> Média</li>
+                  <li><span style="color:red">―</span> Limite Controle (3S)</li>
+                  <li><span style="color:#D97706">―</span> Limite Alerta (2S)</li>
+                  <li><span style="color:green">―</span> 1 Sigma (1S)</li>
+                </ul>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Rodapé SGQ -->
+          <div class="cc-footer">
+            <div class="d-flex flex-wrap justify-content-between gap-3">
+              <div>
+                <strong>Análise Crítica:</strong><br>
+                (&nbsp;&nbsp;) Aprovado &nbsp;&nbsp;&nbsp; (&nbsp;&nbsp;) Reprovado
+              </div>
+              <div>
+                <strong>Visto Gestor / Data:</strong><br>
+                ______________________________ &nbsp; ___/___/___
+              </div>
+            </div>
+            <div class="small text-secondary fst-italic mt-2">
+              * Nota: O desvio padrão é calculado com base nas amostras do mês corrente.
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="lab-panel lab-empty-state">
+      <div class="lab-empty-state-title">Nenhuma verificação registrada ainda</div>
+      <p class="small mb-3">
+        O termômetro <strong>{{ termometro.identificacao }}</strong> ({{ termometro.equipamento }}) ainda não possui histórico de leituras.
+      </p>
+      <div class="d-flex justify-content-center gap-2 flex-wrap">
+        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm">← Voltar ao Painel</a>
+        <a href="{{ url_for('main.verificar', id=termometro.id) }}" class="btn btn-success btn-sm fw-semibold">+ Registrar Primeira Leitura</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <script>
+    const chartInstances = {};
+
+    function atualizarImagemImpressao(index) {
+      const canvas = document.getElementById(`chart-${index}`);
+      const img = document.getElementById(`chart-img-${index}`);
+      const wrap = document.getElementById(`chart-wrap-${index}`);
+      if (!canvas || !img || !wrap) return;
+      try {
+        const dataUrl = canvas.toDataURL('image/png');
+        if (dataUrl && dataUrl.length > 100) {
+          img.src = dataUrl;
+          wrap.classList.add('has-print-img');
         }
+      } catch (e) {
+        console.warn('Não foi possível gerar snapshot do gráfico para impressão:', e);
+      }
+    }
 
-        // Carregar o gráfico da primeira aba (ativa) automaticamente ao abrir a página
-        document.addEventListener("DOMContentLoaded", function() {
-            // Pega o botão da aba ativa e dispara o clique simulado ou chama a função direto
-            const activeTab = document.querySelector('.nav-link.active');
-            if(activeTab) {
-                // Extrai os parametros do onclick
-                // Ex: onclick="carregarGrafico('1', '5', '08-2025')"
-                const onclickText = activeTab.getAttribute('onclick');
-                // Pequeno hack para executar a função extraindo os argumentos
-                // O ideal é chamar a função diretamente se você tiver os dados, 
-                // mas como estão no loop do jinja, simular o click funciona bem.
-                activeTab.click();
+    function carregarGrafico(index, termoId, mesAno) {
+      const loadedEl = document.getElementById(`loaded-${index}`);
+      if (!loadedEl || loadedEl.value === 'true') return;
+
+      fetch(`/dados_carta_controle/${termoId}/${mesAno}`)
+        .then(response => response.json())
+        .then(dados => {
+          const canvas = document.getElementById(`chart-${index}`);
+          if (!canvas) return;
+          const ctx = canvas.getContext('2d');
+
+          chartInstances[index] = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: dados.labels,
+              datasets: dados.datasets.map(ds => ({
+                ...ds,
+                fill: false,
+                pointRadius: ds.pointRadius !== undefined ? ds.pointRadius : 3,
+                pointHoverRadius: 5
+              }))
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              animation: {
+                duration: 250,
+                onComplete: function () {
+                  atualizarImagemImpressao(index);
+                }
+              },
+              interaction: {
+                intersect: false,
+                mode: 'index'
+              },
+              plugins: {
+                legend: {
+                  position: 'bottom',
+                  labels: { boxWidth: 12, font: { size: 10 } }
+                },
+                title: {
+                  display: true,
+                  text: `Carta Controle — ${mesAno.replace('-', '/')}`
+                }
+              },
+              scales: {
+                y: {
+                  title: { display: true, text: 'Temperatura (°C)' },
+                  ticks: { stepSize: 0.5 }
+                }
+              }
             }
-        });
-    </script>
+          });
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+          loadedEl.value = 'true';
+        })
+        .catch(err => console.error('Erro ao carregar gráfico:', err));
+    }
+
+    function prepararEImprimir() {
+      const activeTab = document.querySelector('#mesTabs .nav-link.active');
+      if (activeTab) {
+        atualizarImagemImpressao(activeTab.dataset.index);
+      }
+      window.print();
+    }
+
+    window.addEventListener('beforeprint', function () {
+      const activeTab = document.querySelector('#mesTabs .nav-link.active');
+      if (activeTab) {
+        atualizarImagemImpressao(activeTab.dataset.index);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const tabs = document.querySelectorAll('#mesTabs .nav-link');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('shown.bs.tab', function () {
+          carregarGrafico(this.dataset.index, this.dataset.termo, this.dataset.mes);
+        });
+      });
+
+      const activeTab = document.querySelector('#mesTabs .nav-link.active');
+      if (activeTab) {
+        carregarGrafico(activeTab.dataset.index, activeTab.dataset.termo, activeTab.dataset.mes);
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

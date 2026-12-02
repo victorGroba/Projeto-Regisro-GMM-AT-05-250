@@ -1,37 +1,96 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <title>Usuários</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="p-4">
-<div class="container">
-    <h4 class="mb-3">Lista de Usuários</h4>
-    <table class="table table-bordered table-sm">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Usuário</th>
-                <th>É Admin?</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for u in usuarios %}
-            <tr>
-                <td>{{ u.id }}</td>
-                <td>{{ u.username }}</td>
-                <td>{{ 'Sim' if u.is_admin else 'Não' }}</td>
-                <td>
-                    <a href="{{ url_for('main.resetar_senha', id=u.id) }}">Redefinir Senha</a>
+{% extends 'base.html' %}
 
+{% block title %}Usuários — Controle de Temperatura{% endblock %}
 
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div>
+    <h1 class="h4 fw-bold mb-0">Usuários</h1>
+    <p class="text-secondary small mb-0">Gestão de acessos e redefinição de senhas.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary btn-sm">← Voltar</a>
+    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn btn-lab-primary btn-sm">+ Novo Usuário</a>
+  </div>
 </div>
-</body>
-</html>
+
+{% if usuarios %}
+<!-- Tabela Desktop -->
+<div class="lab-panel overflow-hidden d-none d-md-block">
+  <div class="table-responsive">
+    <table class="table lab-table align-middle">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Usuário</th>
+          <th>Unidade</th>
+          <th>Perfil</th>
+          <th class="text-end">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in usuarios %}
+        <tr>
+          <td class="text-secondary tabular-nums">#{{ u.id }}</td>
+          <td class="fw-semibold">{{ u.username }}</td>
+          <td>
+            {% if u.acesso_global %}
+              <span class="badge-unit badge-unit-all">Todas (RJ &amp; SP)</span>
+            {% elif u.unidade %}
+              <span class="badge-unit badge-unit-{{ u.unidade|lower }}">{{ u.unidade }}</span>
+            {% else %}
+              <span class="text-secondary small">—</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.acesso_global %}
+              <span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">{{ u.perfil_label }}</span>
+            {% elif u.is_admin %}
+              <span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">{{ u.perfil_label }}</span>
+            {% else %}
+              <span class="badge bg-light text-secondary border">{{ u.perfil_label }}</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn btn-outline-primary btn-sm">
+              Redefinir Senha
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Cards Mobile -->
+<div class="d-md-none">
+  {% for u in usuarios %}
+  <div class="thermo-mobile-card">
+    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+      <div>
+        <div class="fw-bold">{{ u.username }}</div>
+        <div class="small text-secondary">{{ u.perfil_label }}</div>
+      </div>
+      {% if u.acesso_global %}
+        <span class="badge-unit badge-unit-all">Todas</span>
+      {% elif u.unidade %}
+        <span class="badge-unit badge-unit-{{ u.unidade|lower }}">{{ u.unidade }}</span>
+      {% endif %}
+    </div>
+    <div class="d-grid mt-2">
+      <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn btn-outline-primary btn-sm">
+        Redefinir Senha
+      </a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="lab-panel lab-empty-state">
+  <div class="lab-empty-state-title">Nenhum usuário encontrado</div>
+  <p class="small mb-3">Cadastre o primeiro usuário para liberar acesso à unidade.</p>
+  <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn btn-lab-primary btn-sm">+ Novo Usuário</a>
+</div>
+{% endif %}
+{% endblock %}

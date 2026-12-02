@@ -1,41 +1,41 @@
 {% extends 'base.html' %}
 
+{% block title %}Entrar — Controle de Temperatura{% endblock %}
+
 {% block content %}
-<div class="container">
-    <div class="logo text-center mb-4">
-        <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo da Empresa" style="max-width: 200px;">
+<div class="lab-auth-card">
+  <div class="text-center mb-4">
+    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Logo Lab Mattos" style="max-height: 64px; width: auto;" class="mb-3">
+    <h1 class="h4 fw-bold mb-1">Acesso ao Sistema</h1>
+    <p class="text-secondary small mb-0">Informe seu usuário e senha para registrar ou consultar temperaturas.</p>
+  </div>
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      {{ form.username.label(class="form-label") }}
+      {{ form.username(class="form-control" + (" is-invalid" if form.username.errors else ""), autocomplete="username", autofocus=true, placeholder="Seu usuário") }}
+      {% for error in form.username.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
     </div>
 
-    <h2 class="text-center mb-4">Login</h2>
+    <div class="mb-4">
+      {{ form.senha.label(class="form-label") }}
+      {{ form.senha(class="form-control" + (" is-invalid" if form.senha.errors else ""), autocomplete="current-password", placeholder="Sua senha") }}
+      {% for error in form.senha.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+    </div>
 
-    <form method="POST">
-        {{ form.hidden_tag() }}
+    <div class="d-grid">
+      {{ form.submit(class="btn btn-lab-primary py-2") }}
+    </div>
+  </form>
 
-        <div class="mb-3">
-            {{ form.username.label(class="form-label") }}
-            {{ form.username(class="form-control") }}
-        </div>
-
-        <div class="mb-3">
-            {{ form.senha.label(class="form-label") }}
-            {{ form.senha(class="form-control") }}
-        </div>
-
-        <div class="d-grid">
-            {{ form.submit(class="btn btn-primary") }}
-        </div>
-    </form>
-
-    <p class="text-center mt-3">
-        Ainda não tem uma conta? <a href="{{ url_for('main.cadastrar_usuario') }}">Criar Login (Apenas Perfil Administrador)</a>.
-    </p>
-
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, message in messages %}
-        <div class="alert alert-{{ category }} mt-3">{{ message }}</div>
-    {% endfor %}
-    {% endif %}
-    {% endwith %}
+  <p class="text-center text-secondary small mt-4 mb-0">
+    Precisa de acesso? Solicite o cadastro a um administrador da sua unidade.
+  </p>
 </div>
 {% endblock %}
