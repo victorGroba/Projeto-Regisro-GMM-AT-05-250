@@ -3,6 +3,17 @@
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', function () {
+  // 0. Sidebar retrátil no desktop com persistência em localStorage
+  const sidebarToggle = document.getElementById('sidebar-toggle-btn');
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', function () {
+      const collapsed = document.documentElement.classList.toggle('lm-sb-collapsed');
+      try {
+        localStorage.setItem('lm_sidebar_collapsed', collapsed ? '1' : '0');
+      } catch (_) {}
+    });
+  }
+
   // 1. Atalho global Cmd+K / Ctrl+K para focar o campo de busca no header
   const globalSearch = document.getElementById('global-search-input');
   if (globalSearch) {

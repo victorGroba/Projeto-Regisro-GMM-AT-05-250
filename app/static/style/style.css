@@ -139,12 +139,78 @@ h2, h3, h4, .lm-title {
     bottom: 0;
     visibility: visible !important;
     transform: none !important;
+    transition: width 0.2s ease;
+    overflow-x: hidden;
   }
 
   .lm-main {
     margin-left: var(--sb-width);
     width: calc(100% - var(--sb-width));
+    transition: margin-left 0.2s ease, width 0.2s ease;
   }
+
+  html.lm-sb-collapsed .lm-sidebar {
+    width: 68px !important;
+  }
+
+  html.lm-sb-collapsed .lm-main {
+    margin-left: 68px;
+    width: calc(100% - 68px);
+  }
+
+  html.lm-sb-collapsed .lm-sb-inner {
+    padding: 1.1rem 0.65rem;
+    align-items: center;
+  }
+
+  html.lm-sb-collapsed .lm-brand {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  html.lm-sb-collapsed .lm-brand-text,
+  html.lm-sb-collapsed .lm-sb-section,
+  html.lm-sb-collapsed .lm-unit-seg,
+  html.lm-sb-collapsed .lm-unit-pill,
+  html.lm-sb-collapsed .lm-sb-link span,
+  html.lm-sb-collapsed .lm-sb-footer {
+    display: none !important;
+  }
+
+  html.lm-sb-collapsed .lm-sb-nav {
+    width: 100%;
+    align-items: center;
+  }
+
+  html.lm-sb-collapsed .lm-sb-link {
+    width: 44px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+}
+
+/* Header logo & divider */
+.lm-header-logo {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.lm-header-logo img {
+  height: 28px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.lm-header-divider {
+  width: 1px;
+  height: 20px;
+  background-color: var(--lm-border-btn);
+  flex-shrink: 0;
 }
 
 @media (max-width: 991.98px) {
