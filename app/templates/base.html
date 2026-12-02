@@ -4,43 +4,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Controle de Temperatura{% endblock %}</title>
+  <title>{% block title %}Controle Térmico — Lab Mattos{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css', v='20261202-apple2') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css', v='20261202-pro') }}">
   {% block extra_head %}{% endblock %}
 </head>
 
 <body>
-  <nav class="navbar navbar-expand-lg apple-navbar sticky-top no-print">
-    <div class="container">
-      <a class="navbar-brand" href="{{ url_for('main.index') }}">
-        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Lab Mattos">
-        <span>Controle de Temperatura</span>
-      </a>
+  {% block body_shell %}
+  <div class="app-shell">
+    <!-- Sidebar Fixa 248px (Desktop) / Offcanvas Drawer (Mobile <992px) -->
+    <aside class="offcanvas-lg offcanvas-start app-sidebar no-print" tabindex="-1" id="appSidebar" aria-labelledby="appSidebarLabel">
+      <div class="sb-inner">
+        <!-- Logo em container branco de alto contraste + Título -->
+        <div class="d-flex align-items-center justify-content-between">
+          <a href="{{ url_for('main.index') }}" class="sb-brand flex-grow-1" id="appSidebarLabel">
+            <span class="sb-logo-box">
+              <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Mattos & Mattos">
+            </span>
+            <div>
+              <div class="sb-brand-title">Controle Térmico</div>
+              <div class="sb-brand-sub">Lab Mattos · SGQ</div>
+            </div>
+          </a>
+          <button type="button" class="btn-close btn-close-white d-lg-none mb-3 ms-2" data-bs-dismiss="offcanvas" data-bs-target="#appSidebar" aria-label="Fechar menu"></button>
+        </div>
 
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
-        aria-controls="navbarMain" aria-expanded="false" aria-label="Abrir navegação">
-        <span class="navbar-toggler-icon"></span>
-      </button>
-
-      <div class="collapse navbar-collapse" id="navbarMain">
+        <!-- Seletor / Badge de Unidade -->
         {% if session.get('usuario_id') %}
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-3 gap-lg-1">
-          <li class="nav-item">
-            <a class="nav-link apple-nav-link {% if request.endpoint == 'main.index' %}active{% endif %}"
-               href="{{ url_for('main.index') }}">Termômetros</a>
-          </li>
-          {% if session.get('is_admin') %}
-          <li class="nav-item">
-            <a class="nav-link apple-nav-link {% if request.endpoint in ('main.listar_usuarios', 'main.cadastrar_usuario', 'main.resetar_senha') %}active{% endif %}"
-               href="{{ url_for('main.listar_usuarios') }}">Usuários</a>
-          </li>
-          {% endif %}
-        </ul>
-
-        <div class="d-flex flex-column flex-lg-row align-items-start align-items-lg-center gap-2 gap-lg-3 pt-2 pt-lg-0">
+        <div class="sb-section-label">Unidade</div>
           {% if acesso_global %}
-          <div class="apple-segmented" role="group" aria-label="Selecionar unidade">
+          <div class="sb-unit-segmented" role="group" aria-label="Selecionar unidade">
             <a href="{{ url_for('main.selecionar_unidade', unidade='TODAS') }}"
                class="{% if unidade_ativa == 'TODAS' %}active{% endif %}">Todas</a>
             {% for u_sigla in unidades_disponiveis %}
@@ -49,69 +43,160 @@
             {% endfor %}
           </div>
           {% elif usuario_unidade %}
-          <span class="apple-unit-tag">
-            Unidade <strong>{{ usuario_unidade }}</strong>
-          </span>
+          <div class="sb-unit-fixed">
+            <span class="sb-unit-dot" aria-hidden="true"></span>
+            <span>{{ 'Rio de Janeiro - RJ' if usuario_unidade == 'RJ' else ('São Paulo - SP' if usuario_unidade == 'SP' else usuario_unidade) }}</span>
+          </div>
+          {% endif %}
+        {% endif %}
+
+        <!-- Navegação Principal -->
+        <div class="sb-section-label">Navegação</div>
+        <nav class="sb-nav" aria-label="Menu principal">
+          <a href="{{ url_for('main.index') }}"
+             class="sb-nav-link {% if request.endpoint == 'main.index' %}active{% endif %}">
+            <svg class="pro-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+            </svg>
+            <span>Termômetros</span>
+          </a>
+
+          {% if session.get('usuario_id') %}
+          <a href="{{ url_for('main.cadastrar') }}"
+             class="sb-nav-link {% if request.endpoint == 'main.cadastrar' %}active{% endif %}">
+            <svg class="pro-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/>
+              <line x1="12" y1="8" x2="12" y2="16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+            <span>Novo Termômetro</span>
+          </a>
           {% endif %}
 
-          <div class="d-flex align-items-center gap-2">
-            <span class="small text-ink-2">
-              <span class="fw-medium text-ink">{{ usuario_atual.username if usuario_atual else session.get('usuario_nome') }}</span>
+          {% if session.get('is_admin') %}
+          <a href="{{ url_for('main.listar_usuarios') }}"
+             class="sb-nav-link {% if request.endpoint in ('main.listar_usuarios', 'main.cadastrar_usuario', 'main.resetar_senha') %}active{% endif %}">
+            <svg class="pro-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+              <circle cx="9" cy="7" r="4"/>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span>Usuários</span>
+          </a>
+
+          <a href="{{ url_for('main.exportar_planilha_geral') }}" class="sb-nav-link">
+            <svg class="pro-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Exportar Excel</span>
+          </a>
+          {% endif %}
+        </nav>
+
+        <!-- Rodapé da Sidebar -->
+        <div class="sb-footer">
+          {% if session.get('usuario_id') %}
+          {% set uname = usuario_atual.username if usuario_atual else session.get('usuario_nome', 'U') %}
+          <div class="sb-user-row">
+            <div class="sb-avatar" aria-hidden="true">{{ uname[:1]|upper }}</div>
+            <div class="min-w-0">
+              <div class="sb-user-name">{{ uname }}</div>
               {% if usuario_atual and usuario_atual.perfil_label %}
-                <span class="apple-role-tag ms-1">{{ usuario_atual.perfil_label }}</span>
+                <span class="sb-user-role">{{ usuario_atual.perfil_label }}</span>
               {% elif session.get('is_admin') %}
-                <span class="apple-role-tag ms-1">Admin</span>
+                <span class="sb-user-role">Admin</span>
+              {% else %}
+                <span class="sb-user-role">Operador</span>
               {% endif %}
-            </span>
-            <a href="{{ url_for('main.logout') }}" class="btn-apple-ghost" title="Sair da conta">
-              <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-                <polyline points="16 17 21 12 16 7"/>
-                <line x1="21" y1="12" x2="9" y2="12"/>
-              </svg>
-              <span>Sair</span>
-            </a>
-          </div>
-        </div>
-        {% else %}
-        <div class="ms-auto">
-          <a href="{{ url_for('main.login') }}" class="btn-apple-primary btn-sm">Entrar</a>
-        </div>
-        {% endif %}
-      </div>
-    </div>
-  </nav>
-
-  <main class="container py-4">
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <div class="mb-3 no-print">
-          {% for category, message in messages %}
-            {% set dot_class = 'status-dot-ok' if category == 'success' else ('status-dot-warn' if category == 'warning' else ('status-dot-danger' if category in ('danger', 'error') else 'status-dot-total')) %}
-            <div class="alert apple-alert alert-dismissible fade show mb-2" role="alert">
-              <div class="apple-alert-body">
-                <span class="status-dot {{ dot_class }}" aria-hidden="true"></span>
-                <span>{{ message }}</span>
-              </div>
-              <button type="button" class="btn-close position-static p-1 ms-2" style="font-size: 0.7rem;" data-bs-dismiss="alert" aria-label="Fechar"></button>
             </div>
-          {% endfor %}
+          </div>
+          <a href="{{ url_for('main.logout') }}" class="sb-logout-btn">
+            <svg class="pro-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            <span>Sair</span>
+          </a>
+          {% else %}
+          <a href="{{ url_for('main.login') }}" class="sb-logout-btn">
+            <svg class="pro-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>
+              <polyline points="10 17 15 12 10 7"/>
+              <line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+            <span>Entrar</span>
+          </a>
+          {% endif %}
+          <div class="sb-sgq-note">MM-05-AT-250 · Rev. 03</div>
         </div>
-      {% endif %}
-    {% endwith %}
+      </div>
+    </aside>
 
-    {% block content %}{% endblock %}
-  </main>
+    <!-- Área Principal -->
+    <div class="app-main">
+      <header class="app-topbar no-print">
+        <div class="topbar-left">
+          <button class="btn-pro-outline btn-compact d-lg-none" type="button"
+                  data-bs-toggle="offcanvas" data-bs-target="#appSidebar"
+                  aria-controls="appSidebar" aria-label="Abrir menu">
+            <svg class="pro-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          {% block page_title %}
+          <h1 class="topbar-title">Controle Térmico</h1>
+          {% endblock %}
+        </div>
 
-  <footer class="apple-footer no-print">
-    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
-      <span>MM-05-AT-250 · Rev. 03 · Aprovação 25/09/2023</span>
-      <span>Sistema de Gestão da Qualidade</span>
+        <div class="d-flex align-items-center gap-2">
+          {% block topbar_actions %}
+            {% if session.get('usuario_id') %}
+            <a href="{{ url_for('main.cadastrar') }}" class="btn-pro-primary btn-compact">
+              <svg class="pro-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Novo termômetro</span>
+            </a>
+            {% else %}
+            <a href="{{ url_for('main.login') }}" class="btn-pro-primary btn-compact">Entrar</a>
+            {% endif %}
+          {% endblock %}
+        </div>
+      </header>
+
+      <main class="app-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="mb-3 no-print">
+              {% for category, message in messages %}
+                {% set dot_cls = 'dot-ok' if category == 'success' else ('dot-warn' if category == 'warning' else ('dot-danger' if category in ('danger', 'error') else 'dot-all')) %}
+                <div class="alert pro-alert alert-dismissible fade show mb-2" role="alert">
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="dot-7 {{ dot_cls }}" aria-hidden="true"></span>
+                    <span>{{ message }}</span>
+                  </div>
+                  <button type="button" class="btn-close position-static p-1 ms-2" style="font-size: 0.68rem;" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
     </div>
-  </footer>
+  </div>
+  {% endblock %}
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-  <script src="{{ url_for('static', filename='script.js', v='20261202-apple') }}"></script>
+  <script src="{{ url_for('static', filename='script.js', v='20261202-pro') }}"></script>
   {% block extra_scripts %}{% endblock %}
 </body>
 

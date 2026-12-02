@@ -2,54 +2,56 @@
 
 {% block title %}{{ 'Editar Verificação' if editar else 'Verificar Temperatura' }} — {{ termometro.identificacao }}{% endblock %}
 
-{% block content %}
-<div class="apple-form-card">
-  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h4 apple-title mb-0">
-      {{ 'Editar verificação' if editar else 'Verificar temperatura' }}
-    </h1>
-    <a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}"
-       class="btn-apple-ghost">
-      <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      <span>Voltar</span>
-    </a>
-  </div>
+{% block page_title %}
+<div class="topbar-breadcrumb">
+  <a href="{{ url_for('main.index') }}">Termômetros</a>
+  <span>/</span>
+  <span class="current">{{ 'Editar verificação' if editar else 'Verificar temperatura' }}</span>
+</div>
+{% endblock %}
 
+{% block topbar_actions %}
+<a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}" class="btn-pro-outline btn-compact">
+  <svg class="pro-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="15 18 9 12 15 6"/>
+  </svg>
+  <span>Voltar</span>
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="pro-form-card">
   <!-- Contexto do equipamento -->
-  <div class="apple-context-box">
+  <div class="pro-context-box">
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
-      <span class="fw-semibold fs-6 text-ink tabular-nums">{{ termometro.identificacao }}</span>
-      <span class="apple-unit-tag">
-        <strong>{{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</strong>
-      </span>
+      <span class="id-mono-badge">{{ termometro.identificacao }}</span>
+      <span class="unit-mini-badge">{{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</span>
     </div>
-    <div class="apple-context-grid">
-      <div><span class="text-ink-3">Setor:</span> <span class="fw-medium text-ink">{{ termometro.setor }}</span></div>
-      <div><span class="text-ink-3">Equipamento:</span> <span class="fw-medium text-ink">{{ termometro.equipamento }}</span></div>
+    <div class="pro-context-grid">
+      <div><span class="text-ink-3">Setor:</span> <span class="fw-semibold text-ink-1">{{ termometro.setor }}</span></div>
+      <div><span class="text-ink-3">Equipamento:</span> <span class="fw-semibold text-ink-1">{{ termometro.equipamento }}</span></div>
       {% if termometro.especificacao %}
-      <div><span class="text-ink-3">Especificação:</span> <span class="fw-medium text-ink">{{ termometro.especificacao }}</span></div>
+      <div><span class="text-ink-3">Especificação:</span> <span class="fw-semibold text-ink-1">{{ termometro.especificacao }}</span></div>
       {% endif %}
       {% if termometro.padrao_identificacao %}
-      <div><span class="text-ink-3">Padrão:</span> <span class="fw-medium text-ink">{{ termometro.padrao_identificacao }}</span></div>
+      <div><span class="text-ink-3">Padrão:</span> <span class="fw-semibold text-ink-1">{{ termometro.padrao_identificacao }}</span></div>
       {% endif %}
     </div>
   </div>
 
   {% if editar %}
-  <div class="apple-callout apple-callout-info">
-    <span class="status-dot status-dot-total mt-1" aria-hidden="true"></span>
+  <div class="pro-callout pro-callout-info">
+    <span class="dot-7 dot-all mt-1" aria-hidden="true"></span>
     <span>Você está editando uma verificação já registrada no histórico.</span>
   </div>
   {% elif exigir_maxmin %}
-  <div class="apple-callout apple-callout-warn">
-    <span class="status-dot status-dot-warn mt-1" aria-hidden="true"></span>
+  <div class="pro-callout pro-callout-warn">
+    <span class="dot-7 dot-warn mt-1" aria-hidden="true"></span>
     <span><strong>2ª leitura do dia:</strong> a temperatura atual já foi registrada hoje. Informe a <strong>Máxima</strong> e a <strong>Mínima</strong> para concluir o registro.</span>
   </div>
   {% else %}
-  <div class="apple-callout">
-    <span class="status-dot status-dot-total mt-1" aria-hidden="true"></span>
+  <div class="pro-callout">
+    <span class="dot-7 dot-all mt-1" aria-hidden="true"></span>
     <span><strong>1ª leitura do dia:</strong> informe a temperatura atual. Máxima e Mínima podem ser completadas no fim do turno.</span>
   </div>
   {% endif %}
@@ -136,10 +138,10 @@
       {% endfor %}
     </div>
 
-    <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4 pt-2">
+    <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4 pt-3 border-top">
       <a href="{{ url_for('main.historico', id=termometro.id) if editar else url_for('main.index') }}"
-         class="btn-apple-secondary">Cancelar</a>
-      <button type="submit" class="btn-apple-primary px-4 py-2">
+         class="btn-pro-outline">Cancelar</a>
+      <button type="submit" class="btn-pro-primary px-4 py-2">
         {% if editar %}
           Salvar alterações
         {% elif exigir_maxmin %}

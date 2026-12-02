@@ -1,28 +1,37 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ 'Editar Termômetro' if editar else 'Novo Termômetro' }} — Controle de Temperatura{% endblock %}
+{% block title %}{{ 'Editar Termômetro' if editar else 'Novo Termômetro' }} — Controle Térmico{% endblock %}
+
+{% block page_title %}
+<div class="topbar-breadcrumb">
+  <a href="{{ url_for('main.index') }}">Termômetros</a>
+  <span>/</span>
+  <span class="current">{{ 'Editar' if editar else 'Novo termômetro' }}</span>
+</div>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('main.index') }}" class="btn-pro-outline btn-compact">
+  <svg class="pro-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="15 18 9 12 15 6"/>
+  </svg>
+  <span>Voltar</span>
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="apple-form-card">
-  <div class="d-flex justify-content-between align-items-start gap-2 mb-4">
-    <div>
-      <h1 class="h4 apple-title mb-1">{{ 'Editar termômetro' if editar else 'Novo termômetro' }}</h1>
-      {% if not acesso_global and usuario_unidade %}
-      <p class="text-ink-2 small mb-0">
-        Unidade vinculada: <strong class="text-ink">{{ unidades_labels.get(usuario_unidade, usuario_unidade) }}</strong>
-      </p>
-      {% elif editar and termometro %}
-      <p class="text-ink-2 small mb-0">Equipamento <strong class="text-ink tabular-nums">{{ termometro.identificacao }}</strong></p>
-      {% else %}
-      <p class="text-ink-2 small mb-0">Preencha os dados do equipamento para gerar o QR Code.</p>
-      {% endif %}
-    </div>
-    <a href="{{ url_for('main.index') }}" class="btn-apple-ghost">
-      <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      <span>Voltar</span>
-    </a>
+<div class="pro-form-card">
+  <div class="mb-4">
+    <h2 class="h5 pro-title mb-1">{{ 'Editar termômetro' if editar else 'Cadastrar termômetro' }}</h2>
+    {% if not acesso_global and usuario_unidade %}
+    <p class="text-ink-2 small mb-0">
+      Unidade vinculada: <strong class="text-ink-1">{{ unidades_labels.get(usuario_unidade, usuario_unidade) }}</strong>
+    </p>
+    {% elif editar and termometro %}
+    <p class="text-ink-2 small mb-0">Equipamento <span class="id-mono-badge ms-1">{{ termometro.identificacao }}</span></p>
+    {% else %}
+    <p class="text-ink-2 small mb-0">Preencha os dados do equipamento para gerar o QR Code automaticamente.</p>
+    {% endif %}
   </div>
 
   <form method="POST" novalidate>
@@ -79,9 +88,9 @@
       </div>
     </div>
 
-    <div class="d-flex justify-content-end gap-2 mt-4 pt-2">
-      <a href="{{ url_for('main.index') }}" class="btn-apple-secondary">Cancelar</a>
-      <button type="submit" class="btn-apple-primary px-4">
+    <div class="d-flex justify-content-end gap-2 mt-4 pt-2 border-top">
+      <a href="{{ url_for('main.index') }}" class="btn-pro-outline">Cancelar</a>
+      <button type="submit" class="btn-pro-primary px-4">
         {{ 'Salvar alterações' if editar else 'Cadastrar termômetro' }}
       </button>
     </div>

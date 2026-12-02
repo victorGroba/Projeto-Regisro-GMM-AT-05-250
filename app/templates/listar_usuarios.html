@@ -1,35 +1,37 @@
 {% extends 'base.html' %}
 
-{% block title %}Usuários — Controle de Temperatura{% endblock %}
+{% block title %}Usuários — Controle Térmico{% endblock %}
+
+{% block page_title %}
+<h1 class="topbar-title">Usuários</h1>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-pro-primary btn-compact">
+  <svg class="pro-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+    <line x1="12" y1="5" x2="12" y2="19"/>
+    <line x1="5" y1="12" x2="19" y2="12"/>
+  </svg>
+  <span>Novo usuário</span>
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-  <div>
-    <h1 class="h4 apple-title mb-1">Usuários</h1>
-    <p class="text-ink-2 small mb-0">Gerenciamento de acessos e redefinição de senhas.</p>
+<section class="pro-card overflow-hidden">
+  <div class="table-toolbar">
+    <div>
+      <div class="fw-semibold text-ink-1">Contas cadastradas</div>
+      <div class="small text-ink-3">Gerencie acessos por unidade e redefinições de senha.</div>
+    </div>
+    <div class="small text-ink-3 tabular-nums fw-medium">
+      {{ usuarios|length }} {{ 'usuário' if usuarios|length == 1 else 'usuários' }}
+    </div>
   </div>
-  <div class="d-flex align-items-center gap-2">
-    <a href="{{ url_for('main.index') }}" class="btn-apple-secondary btn-sm">
-      <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      <span>Voltar</span>
-    </a>
-    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-apple-primary btn-sm">
-      <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <line x1="12" y1="5" x2="12" y2="19"/>
-        <line x1="5" y1="12" x2="19" y2="12"/>
-      </svg>
-      <span>Novo usuário</span>
-    </a>
-  </div>
-</div>
 
-{% if usuarios %}
-<!-- Tabela Desktop -->
-<div class="apple-surface overflow-hidden d-none d-md-block">
-  <div class="table-responsive">
-    <table class="apple-table">
+  {% if usuarios %}
+  <!-- Tabela Desktop -->
+  <div class="table-responsive d-none d-md-block">
+    <table class="pro-table">
       <thead>
         <tr>
           <th>ID</th>
@@ -43,21 +45,21 @@
         {% for u in usuarios %}
         <tr>
           <td class="text-ink-3 tabular-nums">#{{ u.id }}</td>
-          <td class="fw-semibold">{{ u.username }}</td>
+          <td class="fw-semibold text-ink-1">{{ u.username }}</td>
           <td>
             {% if u.acesso_global %}
-              <span class="apple-unit-tag">Todas (RJ e SP)</span>
+              <span class="unit-mini-badge">Todas (RJ e SP)</span>
             {% elif u.unidade %}
-              <span class="apple-unit-tag"><strong>{{ u.unidade }}</strong></span>
+              <span class="unit-mini-badge">{{ u.unidade }}</span>
             {% else %}
               <span class="text-ink-3">—</span>
             {% endif %}
           </td>
           <td>
-            <span class="apple-role-tag">{{ u.perfil_label }}</span>
+            <span class="id-mono-badge" style="font-family: var(--font-sans); font-size: 12px; font-weight: 500;">{{ u.perfil_label }}</span>
           </td>
           <td class="text-end">
-            <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-apple-ghost">
+            <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-pro-outline btn-compact">
               Redefinir senha
             </a>
           </td>
@@ -66,36 +68,36 @@
       </tbody>
     </table>
   </div>
-</div>
 
-<!-- Cards Mobile -->
-<div class="d-md-none">
-  {% for u in usuarios %}
-  <div class="apple-mobile-card">
-    <div class="d-flex justify-content-between align-items-start gap-2">
-      <div>
-        <div class="fw-semibold">{{ u.username }}</div>
-        <div class="small text-ink-2 mt-1">{{ u.perfil_label }}</div>
+  <!-- Lista Mobile -->
+  <div class="d-md-none">
+    {% for u in usuarios %}
+    <div class="mobile-list-row">
+      <div class="d-flex justify-content-between align-items-start gap-2">
+        <div>
+          <div class="fw-semibold text-ink-1">{{ u.username }}</div>
+          <div class="small text-ink-3 mt-1">{{ u.perfil_label }}</div>
+        </div>
+        {% if u.acesso_global %}
+          <span class="unit-mini-badge">Todas</span>
+        {% elif u.unidade %}
+          <span class="unit-mini-badge">{{ u.unidade }}</span>
+        {% endif %}
       </div>
-      {% if u.acesso_global %}
-        <span class="apple-unit-tag">Todas</span>
-      {% elif u.unidade %}
-        <span class="apple-unit-tag"><strong>{{ u.unidade }}</strong></span>
-      {% endif %}
+      <div class="mobile-row-actions">
+        <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-pro-outline btn-compact w-100">
+          Redefinir senha
+        </a>
+      </div>
     </div>
-    <div class="apple-mobile-actions">
-      <a href="{{ url_for('main.resetar_senha', id=u.id) }}" class="btn-apple-tinted">
-        Redefinir senha
-      </a>
-    </div>
+    {% endfor %}
   </div>
-  {% endfor %}
-</div>
-{% else %}
-<div class="apple-surface apple-empty">
-  <div class="apple-empty-title">Nenhum usuário encontrado</div>
-  <p class="small mb-3">Cadastre o primeiro usuário para liberar acesso à unidade.</p>
-  <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-apple-primary btn-sm">Novo usuário</a>
-</div>
-{% endif %}
+  {% else %}
+  <div class="pro-empty">
+    <div class="pro-empty-title">Nenhum usuário encontrado</div>
+    <p class="small mb-3">Cadastre o primeiro usuário para liberar acesso à unidade.</p>
+    <a href="{{ url_for('main.cadastrar_usuario') }}" class="btn-pro-primary btn-compact">Novo usuário</a>
+  </div>
+  {% endif %}
+</section>
 {% endblock %}

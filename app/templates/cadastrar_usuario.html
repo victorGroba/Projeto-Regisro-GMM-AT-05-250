@@ -1,24 +1,33 @@
 {% extends 'base.html' %}
 
-{% block title %}Cadastrar Usuário — Controle de Temperatura{% endblock %}
+{% block title %}Cadastrar Usuário — Controle Térmico{% endblock %}
+
+{% block page_title %}
+<div class="topbar-breadcrumb">
+  <a href="{{ url_for('main.listar_usuarios') }}">Usuários</a>
+  <span>/</span>
+  <span class="current">Novo usuário</span>
+</div>
+{% endblock %}
+
+{% block topbar_actions %}
+<a href="{{ url_for('main.listar_usuarios') }}" class="btn-pro-outline btn-compact">
+  <svg class="pro-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+    <polyline points="15 18 9 12 15 6"/>
+  </svg>
+  <span>Voltar</span>
+</a>
+{% endblock %}
 
 {% block content %}
-<div class="apple-form-card">
-  <div class="d-flex justify-content-between align-items-start gap-2 mb-4">
-    <div>
-      <h1 class="h4 apple-title mb-1">Novo usuário</h1>
-      {% if not acesso_global and usuario_unidade %}
-      <p class="text-ink-2 small mb-0">Vinculado automaticamente à unidade <strong class="text-ink">{{ unidades_labels.get(usuario_unidade, usuario_unidade) }}</strong>.</p>
-      {% else %}
-      <p class="text-ink-2 small mb-0">Crie uma conta de operador ou administrador.</p>
-      {% endif %}
-    </div>
-    <a href="{{ url_for('main.listar_usuarios') }}" class="btn-apple-ghost">
-      <svg class="sf-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-      <span>Voltar</span>
-    </a>
+<div class="pro-form-card">
+  <div class="mb-4">
+    <h2 class="h5 pro-title mb-1">Novo usuário</h2>
+    {% if not acesso_global and usuario_unidade %}
+    <p class="text-ink-2 small mb-0">Vinculado automaticamente à unidade <strong class="text-ink-1">{{ unidades_labels.get(usuario_unidade, usuario_unidade) }}</strong>.</p>
+    {% else %}
+    <p class="text-ink-2 small mb-0">Crie uma conta de operador ou administrador.</p>
+    {% endif %}
   </div>
 
   <form method="POST" novalidate>
@@ -64,9 +73,9 @@
       {% endif %}
     </div>
 
-    <div class="d-flex justify-content-end gap-2 mt-4 pt-2">
-      <a href="{{ url_for('main.listar_usuarios') }}" class="btn-apple-secondary">Cancelar</a>
-      {{ form.submit(class="btn-apple-primary px-4") }}
+    <div class="d-flex justify-content-end gap-2 mt-4 pt-3 border-top">
+      <a href="{{ url_for('main.listar_usuarios') }}" class="btn-pro-outline">Cancelar</a>
+      {{ form.submit(class="btn-pro-primary px-4") }}
     </div>
   </form>
 </div>
