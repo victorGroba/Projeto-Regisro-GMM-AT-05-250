@@ -57,6 +57,21 @@
     {% endif %}
 
     <div class="mb-3 pt-1">
+      <label class="form-label d-block">Módulos liberados</label>
+      <div class="p-3 rounded-3 border" style="background: var(--lm-bg); border-color: var(--lm-border) !important;">
+        <div class="form-check">
+          {{ form.acesso_temperatura(class="form-check-input", id="acesso-temp-check") }}
+          {{ form.acesso_temperatura.label(class="form-check-label", for="acesso-temp-check") }}
+        </div>
+        <div class="form-check mt-2">
+          {{ form.acesso_phmetro(class="form-check-input", id="acesso-ph-check") }}
+          {{ form.acesso_phmetro.label(class="form-check-label", for="acesso-ph-check") }}
+        </div>
+        <div class="form-text mt-2">Defina em quais controles este usuário pode acessar e registrar leituras.</div>
+      </div>
+    </div>
+
+    <div class="mb-3 pt-1">
       <div class="form-check">
         {{ form.is_admin(class="form-check-input", id="is-admin-check") }}
         {{ form.is_admin.label(class="form-check-label", for="is-admin-check") }}
@@ -65,7 +80,7 @@
       <div class="form-check mt-2">
         {{ form.acesso_global(class="form-check-input", id="acesso-global-check") }}
         {{ form.acesso_global.label(class="form-check-label", for="acesso-global-check") }}
-        <div class="form-text">Permite visualizar e gerenciar termômetros e usuários de RJ e SP.</div>
+        <div class="form-text">Permite visualizar e gerenciar todos os módulos e unidades (RJ e SP).</div>
       </div>
       {% endif %}
     </div>

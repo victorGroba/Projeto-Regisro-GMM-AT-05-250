@@ -57,6 +57,8 @@ def create_app(test_config=None):
             'usuario_atual': usuario,
             'unidades_disponiveis': UNIDADES_VALIDAS,
             'unidades_labels': UNIDADES_LABELS,
+            'pode_temperatura': usuario.tem_acesso_temperatura if usuario else True,
+            'pode_phmetro': usuario.tem_acesso_phmetro if usuario else True,
         }
 
     @app.cli.command('criar-admin-sp')

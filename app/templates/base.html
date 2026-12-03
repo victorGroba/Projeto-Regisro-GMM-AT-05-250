@@ -61,6 +61,7 @@
         <!-- MONITORAMENTO -->
         <div class="lm-sb-section">Monitoramento</div>
         <nav class="lm-sb-nav" aria-label="Monitoramento">
+          {% if pode_temperatura %}
           <a href="{{ url_for('main.index') }}" title="Termômetros"
              class="lm-sb-link {% if request.endpoint == 'main.index' %}active{% endif %}">
             <svg class="lm-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -68,7 +69,9 @@
             </svg>
             <span>Termômetros</span>
           </a>
+          {% endif %}
 
+          {% if pode_phmetro %}
           <a href="{{ url_for('main.phmetros_index') }}" title="pHmetros"
              class="lm-sb-link {% if request.endpoint in ('main.phmetros_index', 'main.phmetro_detalhe', 'main.phmetros_verificar', 'main.phmetros_editar', 'main.phmetros_editar_verificacao') %}active{% endif %}">
             <svg class="lm-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -80,12 +83,14 @@
             </svg>
             <span>pHmetros</span>
           </a>
+          {% endif %}
         </nav>
 
         <!-- OPERAÇÃO -->
-        {% if session.get('usuario_id') %}
+        {% if session.get('usuario_id') and (pode_temperatura or pode_phmetro) %}
         <div class="lm-sb-section">Operação</div>
         <nav class="lm-sb-nav" aria-label="Operação">
+          {% if pode_temperatura %}
           <a href="{{ url_for('main.cadastrar') }}" title="Novo Termômetro"
              class="lm-sb-link {% if request.endpoint == 'main.cadastrar' %}active{% endif %}">
             <svg class="lm-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -95,7 +100,9 @@
             </svg>
             <span>Novo Termômetro</span>
           </a>
+          {% endif %}
 
+          {% if pode_phmetro %}
           <a href="{{ url_for('main.phmetros_cadastrar') }}" title="Novo pHmetro"
              class="lm-sb-link {% if request.endpoint == 'main.phmetros_cadastrar' %}active{% endif %}">
             <svg class="lm-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
@@ -104,6 +111,7 @@
             </svg>
             <span>Novo pHmetro</span>
           </a>
+          {% endif %}
         </nav>
         {% endif %}
 
@@ -112,7 +120,7 @@
         <div class="lm-sb-section">Administração</div>
         <nav class="lm-sb-nav" aria-label="Administração">
           <a href="{{ url_for('main.listar_usuarios') }}" title="Usuários"
-             class="lm-sb-link {% if request.endpoint in ('main.listar_usuarios', 'main.cadastrar_usuario', 'main.resetar_senha') %}active{% endif %}">
+             class="lm-sb-link {% if request.endpoint in ('main.listar_usuarios', 'main.cadastrar_usuario', 'main.editar_usuario', 'main.resetar_senha') %}active{% endif %}">
             <svg class="lm-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
               <circle cx="9" cy="7" r="4"/>
@@ -122,6 +130,7 @@
             <span>Usuários</span>
           </a>
 
+          {% if pode_temperatura %}
           <a href="{{ url_for('main.exportar_planilha_geral') }}" title="Exportar Excel" class="lm-sb-link">
             <svg class="lm-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -130,6 +139,7 @@
             </svg>
             <span>Exportar Excel</span>
           </a>
+          {% endif %}
         </nav>
         {% endif %}
 

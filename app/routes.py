@@ -26,6 +26,7 @@ from flask import (
 
 from . import db
 from .forms import (
+    EditarUsuarioForm,
     LoginForm,
     PadraoPhmetroForm,
     PhmetroForm,
@@ -52,6 +53,57 @@ bp = Blueprint('main', __name__)
 
 UNIDADES_SELETOR_GLOBAL = ('RJ', 'SP', 'TODAS')
 EXCEL_INVALID_CHARS_RE = re.compile(r'[:\\/?*\[\]]')
+
+ENDPOINTS_TEMPERATURA = {
+    'main.index',
+    'main.cadastrar',
+    'main.historico',
+    'main.exportar_excel',
+    'main.excluir_verificacao',
+    'main.editar_verificacao',
+    'main.excluir_termometro',
+    'main.verificar',
+    'main.editar_termometro',
+    'main.exportar_planilha_geral',
+    'main.gerar_qr',
+    'main.dados_carta_controle',
+}
+
+ENDPOINTS_PHMETRO = {
+    'main.phmetros_index',
+    'main.phmetros_cadastrar',
+    'main.phmetros_editar',
+    'main.phmetros_excluir',
+    'main.phmetro_detalhe',
+    'main.phmetros_adicionar_padrao',
+    'main.phmetros_excluir_padrao',
+    'main.phmetros_verificar',
+    'main.phmetros_editar_verificacao',
+    'main.phmetros_excluir_verificacao',
+    'main.phmetros_qr',
+    'main.phmetros_exportar_excel',
+}
+
+
+@bp.before_request
+def verificar_acesso_modulo():
+    """Restringe acesso de usuários autenticados somente aos módulos habilitados."""
+    usuario = get_usuario_atual()
+    if usuario is None:
+        return None
+
+    ep = request.endpoint
+    if ep in ENDPOINTS_TEMPERATURA and not usuario.tem_acesso_temperatura:
+        if ep == 'main.index' and usuario.tem_acesso_phmetro:
+            return redirect(url_for('main.phmetros_index'))
+        abort(403)
+
+    if ep in ENDPOINTS_PHMETRO and not usuario.tem_acesso_phmetro:
+        if ep == 'main.phmetros_index' and usuario.tem_acesso_temperatura:
+            flash('Seu usuário não possui permissão para o módulo de pHmetros.', 'warning')
+            return redirect(url_for('main.index'))
+        abort(403)
+    return None
 
 
 # =========================
@@ -468,6 +520,8 @@ def login():
             session['acesso_global'] = bool(usuario.is_admin and usuario.acesso_global)
             session['unidade_ativa'] = usuario.unidade
             flash('Login efetuado com sucesso.', 'success')
+            if not usuario.tem_acesso_temperatura and usuario.tem_acesso_phmetro:
+                return redirect(url_for('main.phmetros_index'))
             return redirect(url_for('main.index'))
         flash('Usuário ou senha incorretos.', 'danger')
 
@@ -574,11 +628,19 @@ def cadastrar_usuario():
             unidade_destino = usuario_logado.unidade
             eh_global = False
 
+        acesso_temp = True if eh_global else bool(form.acesso_temperatura.data)
+        acesso_ph = True if eh_global else bool(form.acesso_phmetro.data)
+        if not acesso_temp and not acesso_ph:
+            flash('Selecione pelo menos um módulo de acesso para o usuário.', 'warning')
+            return render_template('cadastrar_usuario.html', form=form)
+
         novo_usuario = Usuario(
             username=username_limpo,
             is_admin=bool(form.is_admin.data),
             unidade=unidade_destino,
             acesso_global=eh_global,
+            acesso_temperatura=acesso_temp,
+            acesso_phmetro=acesso_ph,
         )
         novo_usuario.set_senha(form.senha.data)
         db.session.add(novo_usuario)
@@ -587,6 +649,44 @@ def cadastrar_usuario():
         return redirect(url_for('main.listar_usuarios'))
 
     return render_template('cadastrar_usuario.html', form=form)
+
+
+@bp.route('/usuarios/<int:id>/editar', methods=['GET', 'POST'])
+@admin_requerido
+def editar_usuario(id):
+    usuario_logado = get_usuario_atual()
+    alvo = db.session.get(Usuario, id) or abort(404)
+
+    if not is_admin_global():
+        if alvo.unidade != usuario_logado.unidade or alvo.acesso_global:
+            abort(403)
+
+    form = EditarUsuarioForm(obj=alvo)
+
+    if form.validate_on_submit():
+        if is_admin_global():
+            unidade_destino = form.unidade.data if form.unidade.data in UNIDADES_VALIDAS else alvo.unidade
+            eh_global = bool(form.is_admin.data and form.acesso_global.data)
+        else:
+            unidade_destino = alvo.unidade
+            eh_global = False
+
+        acesso_temp = True if eh_global else bool(form.acesso_temperatura.data)
+        acesso_ph = True if eh_global else bool(form.acesso_phmetro.data)
+        if not acesso_temp and not acesso_ph:
+            flash('O usuário precisa ter acesso a pelo menos um módulo.', 'warning')
+            return render_template('editar_usuario.html', form=form, usuario=alvo)
+
+        alvo.unidade = unidade_destino
+        alvo.is_admin = bool(form.is_admin.data)
+        alvo.acesso_global = eh_global
+        alvo.acesso_temperatura = acesso_temp
+        alvo.acesso_phmetro = acesso_ph
+        db.session.commit()
+        flash(f'Permissões do usuário "{alvo.username}" atualizadas com sucesso!', 'success')
+        return redirect(url_for('main.listar_usuarios'))
+
+    return render_template('editar_usuario.html', form=form, usuario=alvo)
 
 
 @bp.route('/usuarios/<int:id>/resetar-senha', methods=['GET', 'POST'])

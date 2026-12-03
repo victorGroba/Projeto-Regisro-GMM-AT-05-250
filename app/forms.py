@@ -63,7 +63,18 @@ class UsuarioForm(FlaskForm):
     unidade = SelectField('Unidade', choices=UNIDADE_CHOICES, default='RJ', validators=[Optional()])
     is_admin = BooleanField('Administrador')
     acesso_global = BooleanField('Admin Global (todas as unidades)')
+    acesso_temperatura = BooleanField('Termômetros (MM-05-AT-250)', default=True)
+    acesso_phmetro = BooleanField('pHmetros (MM-05-AT-161)', default=True)
     submit = SubmitField('Cadastrar')
+
+
+class EditarUsuarioForm(FlaskForm):
+    unidade = SelectField('Unidade', choices=UNIDADE_CHOICES, default='RJ', validators=[Optional()])
+    is_admin = BooleanField('Administrador')
+    acesso_global = BooleanField('Admin Global (todas as unidades)')
+    acesso_temperatura = BooleanField('Termômetros (MM-05-AT-250)', default=True)
+    acesso_phmetro = BooleanField('pHmetros (MM-05-AT-161)', default=True)
+    submit = SubmitField('Salvar permissões')
 
 
 class ResetarSenhaForm(FlaskForm):

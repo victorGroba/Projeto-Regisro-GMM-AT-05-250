@@ -18,6 +18,8 @@ class Usuario(db.Model):
     is_admin = db.Column(db.Boolean, default=False)
     unidade = db.Column(db.String(10), nullable=False, default='RJ', server_default='RJ', index=True)
     acesso_global = db.Column(db.Boolean, nullable=False, default=False, server_default=db.text('0'))
+    acesso_temperatura = db.Column(db.Boolean, nullable=False, default=True, server_default=db.text('1'))
+    acesso_phmetro = db.Column(db.Boolean, nullable=False, default=True, server_default=db.text('1'))
 
     def set_senha(self, senha):
         self.senha_hash = generate_password_hash(senha)
@@ -28,6 +30,23 @@ class Usuario(db.Model):
     @property
     def is_admin_global(self):
         return bool(self.is_admin and self.acesso_global)
+
+    @property
+    def tem_acesso_temperatura(self):
+        return bool(self.is_admin_global or self.acesso_temperatura)
+
+    @property
+    def tem_acesso_phmetro(self):
+        return bool(self.is_admin_global or self.acesso_phmetro)
+
+    @property
+    def modulos_ativos(self):
+        mods = []
+        if self.tem_acesso_temperatura:
+            mods.append('Termômetros')
+        if self.tem_acesso_phmetro:
+            mods.append('pHmetros')
+        return mods
 
     @property
     def perfil_label(self):
