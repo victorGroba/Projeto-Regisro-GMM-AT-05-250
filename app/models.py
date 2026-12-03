@@ -88,3 +88,114 @@ class Verificacao(db.Model):
 
     def __repr__(self):
         return f'<Verificacao {self.id}>'
+
+
+SLOP_TIPOS_VALIDOS = ('microbiologia', 'fisico_quimico', 'na')
+SLOP_TIPOS_LABELS = {
+    'microbiologia': 'Microbiologia (95% a 105%)',
+    'fisico_quimico': 'Físico-químico (92% a 102%)',
+    'na': 'N/A',
+}
+STATUS_PHMETRO_VALIDOS = ('Aprovado', 'Reprovado')
+
+
+class EquipamentoPhmetro(db.Model):
+    __tablename__ = 'equipamento_phmetro'
+
+    id = db.Column(db.Integer, primary_key=True)
+    unidade = db.Column(db.String(10), nullable=False, default='RJ', server_default='RJ', index=True)
+    identificacao = db.Column(db.String(100), nullable=False)
+    modelo = db.Column(db.String(100))
+    numero_serie = db.Column(db.String(100))
+    validade_calibracao = db.Column(db.Date)
+    criterio_aceitacao = db.Column(db.String(200))
+    criterio_tolerancia = db.Column(db.Float)
+    slop_tipo = db.Column(
+        db.String(20),
+        nullable=False,
+        default='microbiologia',
+        server_default='microbiologia',
+    )
+
+    padroes = db.relationship(
+        'PadraoPhmetro',
+        backref='equipamento',
+        lazy=True,
+        cascade='all, delete-orphan',
+    )
+    verificacoes = db.relationship(
+        'VerificacaoPhmetro',
+        backref='equipamento',
+        lazy=True,
+        cascade='all, delete-orphan',
+    )
+
+    @property
+    def slop_tipo_label(self):
+        return SLOP_TIPOS_LABELS.get(self.slop_tipo, self.slop_tipo)
+
+    def __repr__(self):
+        return f'<EquipamentoPhmetro {self.id} {self.identificacao} ({self.unidade})>'
+
+
+class PadraoPhmetro(db.Model):
+    __tablename__ = 'padrao_phmetro'
+
+    id = db.Column(db.Integer, primary_key=True)
+    equipamento_id = db.Column(
+        db.Integer,
+        db.ForeignKey('equipamento_phmetro.id'),
+        nullable=False,
+        index=True,
+    )
+    nome = db.Column(db.String(100), nullable=False)
+    valor_convencional = db.Column(db.Float, nullable=False)
+    lote = db.Column(db.String(100))
+    fabricante = db.Column(db.String(100))
+    validade_padrao = db.Column(db.Date)
+
+    verificacoes = db.relationship('VerificacaoPhmetro', backref='padrao', lazy=True)
+
+    def __repr__(self):
+        return f'<PadraoPhmetro {self.id} {self.nome} ({self.valor_convencional})>'
+
+
+class VerificacaoPhmetro(db.Model):
+    __tablename__ = 'verificacao_phmetro'
+    __table_args__ = (
+        db.Index('ix_verificacao_phmetro_equip_data', 'equipamento_id', 'data_hora'),
+    )
+
+    id = db.Column(db.Integer, primary_key=True)
+    equipamento_id = db.Column(
+        db.Integer,
+        db.ForeignKey('equipamento_phmetro.id'),
+        nullable=False,
+    )
+    padrao_id = db.Column(
+        db.Integer,
+        db.ForeignKey('padrao_phmetro.id'),
+        nullable=True,
+    )
+    data_hora = db.Column(db.DateTime, default=datetime.utcnow, index=True)
+    valor_padrao = db.Column(db.Float, nullable=False)
+    resultado_obtido = db.Column(db.Float, nullable=False)
+    diferenca = db.Column(db.Float, nullable=False)
+    slop_curva = db.Column(db.Float)
+    status = db.Column(db.String(30), nullable=False, default='Aprovado')
+    responsavel = db.Column(db.String(100), nullable=False)
+
+    def get_data_hora_sp(self):
+        """Converte data_hora (UTC naive ou aware) para horário de São Paulo."""
+        if self.data_hora is None:
+            return None
+        dt = self.data_hora
+        if dt.tzinfo is None:
+            dt = pytz.utc.localize(dt)
+        else:
+            dt = dt.astimezone(pytz.utc)
+        return dt.astimezone(SP_TZ)
+
+    def __repr__(self):
+        return f'<VerificacaoPhmetro {self.id} eq={self.equipamento_id} status={self.status}>'
+

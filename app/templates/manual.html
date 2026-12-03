@@ -249,6 +249,7 @@
   <a href="#codigos" class="manual-toc-link">4. Códigos de Observação</a>
   <a href="#historico" class="manual-toc-link">5. Carta Controle e Impressão</a>
   <a href="#admin" class="manual-toc-link">6. Guia do Administrador</a>
+  <a href="#phmetros" class="manual-toc-link">7. Módulo de pHmetros (MM-05-AT-161)</a>
 </nav>
 
 <!-- 1. Acesso e Unidades -->
@@ -495,6 +496,57 @@
       <div class="manual-step-body">
         <strong>Alternância entre unidades (Admin Global)</strong>
         <p>Administradores Globais podem alternar entre <strong>Todas</strong>, <strong>RJ</strong> e <strong>SP</strong> diretamente no seletor no topo da barra lateral. Administradores de Unidade (ex.: <strong>SP</strong>) gerenciam com autonomia total apenas os dados da própria unidade.</p>
+      </div>
+    </li>
+  </ol>
+</section>
+
+<!-- 7. Módulo de pHmetros (MM-05-AT-161) -->
+<section id="phmetros" class="manual-section">
+  <div class="manual-section-header">
+    <span class="manual-section-icon" aria-hidden="true">
+      <svg class="lm-icon" width="18" height="18" viewBox="0 0 24 24">
+        <path d="M10 2v7.31"/>
+        <path d="M14 9.3V1.99"/>
+        <path d="M8.5 2h7"/>
+        <path d="M14 9.3a6.5 6.5 0 1 1-4 0"/>
+        <path d="M5.52 16h12.96"/>
+      </svg>
+    </span>
+    <h2 class="manual-section-title">7. Controle de Equipamentos — pHmetros (MM-05-AT-161)</h2>
+  </div>
+
+  <p class="text-lm-2 mb-3">
+    O módulo de <strong>pHmetros</strong> substitui o formulário em papel <strong>MM-05-AT-161 (Rev. 01)</strong>, mantendo a mesma separação por unidade (<strong>RJ</strong> e <strong>SP</strong>), geração de QR Code, histórico mensal e impressão oficial em folha A4 Retrato.
+  </p>
+
+  <ol class="manual-step-list">
+    <li class="manual-step">
+      <span class="manual-step-num">1</span>
+      <div class="manual-step-body">
+        <strong>Cadastre o equipamento e suas soluções padrão</strong>
+        <p>Acesse <strong>Novo pHmetro</strong> no menu lateral e preencha <strong>Identificação</strong>, <strong>Modelo</strong>, <strong>Nº de Série</strong>, <strong>Validade da Calibração</strong>, <strong>Critério de Aceitação</strong> (e tolerância numérica opcional, ex.: <code>0,05</code>) e o <strong>Tipo de Slop</strong> (<strong>Microbiologia 95 a 105%</strong>, <strong>Físico-químico 92 a 102%</strong> ou <strong>N.A</strong>). Na ficha do equipamento, cadastre os <strong>Padrões</strong> (ex.: tampão pH 4,00 / 7,00 / 10,00) com lote, fabricante e validade.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">2</span>
+      <div class="manual-step-body">
+        <strong>Registre a verificação diária (QR Code ou lista)</strong>
+        <p>Na tela <strong>Verificar</strong>, selecione o <strong>Padrão Utilizado</strong> para preencher automaticamente o <strong>Valor do Padrão</strong>, digite o <strong>Resultado Obtido</strong> e o <strong>Slop da Curva (%)</strong>. O sistema calcula a <strong>Diferença</strong> em tempo real e sugere o status (<strong>Aprovado</strong> ou <strong>Reprovado</strong>) conforme a tolerância e a faixa de Slop cadastradas.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">3</span>
+      <div class="manual-step-body">
+        <strong>Acompanhe alertas de validade</strong>
+        <p>O painel de <strong>pHmetros</strong> destaca automaticamente equipamentos com <strong>calibração ou solução padrão vencida ou a vencer em até 30 dias</strong>, permitindo filtrar rapidamente pelo card <strong>Alertas de validade</strong>.</p>
+      </div>
+    </li>
+    <li class="manual-step">
+      <span class="manual-step-num">4</span>
+      <div class="manual-step-body">
+        <strong>Imprima o formulário oficial MM-05-AT-161 ou exporte em Excel</strong>
+        <p>Dentro da ficha do equipamento, selecione o mês desejado nas abas e clique em <strong>Imprimir MM-05-AT-161</strong>. O layout de impressão é formatado automaticamente em <strong>A4 Retrato</strong> com cabeçalho SGQ, tabela de padrões (6 linhas), marcação da faixa de Slop e tabela de verificações (18 linhas). Também é possível baixar a planilha do mês clicando em <strong>Exportar Excel</strong>.</p>
       </div>
     </li>
   </ol>

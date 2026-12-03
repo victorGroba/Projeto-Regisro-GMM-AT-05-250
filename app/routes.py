@@ -27,12 +27,26 @@ from flask import (
 from . import db
 from .forms import (
     LoginForm,
+    PadraoPhmetroForm,
+    PhmetroForm,
     ResetarSenhaForm,
     TermometroForm,
     UsuarioForm,
     VerificacaoForm,
+    VerificacaoPhmetroForm,
 )
-from .models import SP_TZ, UNIDADES_VALIDAS, Termometro, Usuario, Verificacao
+from .models import (
+    SLOP_TIPOS_VALIDOS,
+    SP_TZ,
+    STATUS_PHMETRO_VALIDOS,
+    UNIDADES_VALIDAS,
+    EquipamentoPhmetro,
+    PadraoPhmetro,
+    Termometro,
+    Usuario,
+    Verificacao,
+    VerificacaoPhmetro,
+)
 
 bp = Blueprint('main', __name__)
 
@@ -101,9 +115,13 @@ def pode_acessar_unidade(unidade):
     return usuario.unidade == unidade
 
 
-def verificar_acesso_termometro(termometro):
-    if not pode_acessar_unidade(termometro.unidade):
+def verificar_acesso_unidade(unidade):
+    if not pode_acessar_unidade(unidade):
         abort(403)
+
+
+def verificar_acesso_termometro(termometro):
+    verificar_acesso_unidade(termometro.unidade)
 
 
 def intervalo_dia_sp_utc_naive(data_ref=None):
@@ -865,6 +883,510 @@ def dados_carta_controle(id, mes_ano_str):
             'nc_inf': round(s3_inf, 2),
         },
     })
+
+
+# =========================================================
+# Módulo: Controle de Equipamentos / pHmetros (MM-05-AT-161)
+# =========================================================
+def _gerar_qr_phmetro_arquivo(equipamento):
+    """Gera e salva QR code ph_{unidade}_{id}.png apontando para a verificação do pHmetro."""
+    url = url_for('main.phmetros_verificar', id=equipamento.id, _external=True)
+    img = qrcode.make(url)
+    qr_dir = Path(current_app.root_path) / 'static' / 'qrcodes'
+    qr_dir.mkdir(parents=True, exist_ok=True)
+    qr_path = qr_dir / f'ph_{equipamento.unidade}_{equipamento.id}.png'
+    img.save(qr_path)
+    return img
+
+
+def _tem_alerta_validade_phmetro(equipamento, hoje, dias_aviso=30):
+    limite = hoje + timedelta(days=dias_aviso)
+    if equipamento.validade_calibracao and equipamento.validade_calibracao <= limite:
+        return True
+    for padrao in equipamento.padroes:
+        if padrao.validade_padrao and padrao.validade_padrao <= limite:
+            return True
+    return False
+
+
+def _popular_padroes_form(form, padroes):
+    form.padrao_id.choices = [(0, '— Informar valor manualmente —')] + [
+        (p.id, f'{p.nome} ({p.valor_convencional})') for p in padroes
+    ]
+
+
+@bp.route('/phmetros')
+def phmetros_index():
+    unidade_ativa = get_unidade_ativa()
+    termo_busca = request.args.get('q', '').strip()
+    status_filtro = request.args.get('status', '').strip().lower()
+
+    base_query = EquipamentoPhmetro.query
+    if unidade_ativa != 'TODAS':
+        base_query = base_query.filter(EquipamentoPhmetro.unidade == unidade_ativa)
+
+    todos_unidade = base_query.all()
+    ids_unidade = [eq.id for eq in todos_unidade]
+
+    hoje = datetime.now(SP_TZ).date()
+    inicio_utc, fim_utc = intervalo_dia_sp_utc_naive(hoje)
+
+    verificados_hoje_ids = set()
+    if ids_unidade:
+        rows = (
+            VerificacaoPhmetro.query.with_entities(VerificacaoPhmetro.equipamento_id)
+            .filter(
+                VerificacaoPhmetro.equipamento_id.in_(ids_unidade),
+                VerificacaoPhmetro.data_hora >= inicio_utc,
+                VerificacaoPhmetro.data_hora < fim_utc,
+            )
+            .distinct()
+            .all()
+        )
+        verificados_hoje_ids = {r[0] for r in rows}
+
+    phmetros_em_dia = []
+    phmetros_pendentes = []
+    phmetros_alertas_validade = []
+
+    for eq in todos_unidade:
+        if eq.id in verificados_hoje_ids:
+            phmetros_em_dia.append(eq.id)
+        else:
+            phmetros_pendentes.append(eq.id)
+
+        if _tem_alerta_validade_phmetro(eq, hoje):
+            phmetros_alertas_validade.append(eq.id)
+
+    query = base_query
+    if termo_busca:
+        termo_like = f'%{termo_busca}%'
+        query = query.filter(
+            (EquipamentoPhmetro.identificacao.ilike(termo_like))
+            | (EquipamentoPhmetro.modelo.ilike(termo_like))
+            | (EquipamentoPhmetro.numero_serie.ilike(termo_like))
+        )
+
+    phmetros = query.order_by(
+        EquipamentoPhmetro.unidade.asc(),
+        EquipamentoPhmetro.identificacao.asc(),
+    ).all()
+
+    if status_filtro == 'em_dia':
+        em_dia_set = set(phmetros_em_dia)
+        phmetros = [eq for eq in phmetros if eq.id in em_dia_set]
+    elif status_filtro == 'pendentes':
+        pendentes_set = set(phmetros_pendentes)
+        phmetros = [eq for eq in phmetros if eq.id in pendentes_set]
+    elif status_filtro == 'alertas_validade':
+        alertas_set = set(phmetros_alertas_validade)
+        phmetros = [eq for eq in phmetros if eq.id in alertas_set]
+
+    return render_template(
+        'phmetros_index.html',
+        phmetros=phmetros,
+        termo_busca=termo_busca,
+        status_filtro=status_filtro,
+        phmetros_em_dia=phmetros_em_dia,
+        phmetros_pendentes=phmetros_pendentes,
+        phmetros_alertas_validade=phmetros_alertas_validade,
+        total_phmetros=len(todos_unidade),
+        total_em_dia=len(phmetros_em_dia),
+        total_pendentes=len(phmetros_pendentes),
+        total_alertas_validade=len(phmetros_alertas_validade),
+        hoje=hoje,
+    )
+
+
+@bp.route('/phmetros/cadastrar', methods=['GET', 'POST'])
+@login_requerido
+def phmetros_cadastrar():
+    usuario = get_usuario_atual()
+    form = PhmetroForm()
+
+    if request.method == 'GET':
+        unidade_padrao = get_unidade_ativa()
+        if unidade_padrao not in UNIDADES_VALIDAS:
+            unidade_padrao = usuario.unidade
+        form.unidade.data = unidade_padrao
+
+    if form.validate_on_submit():
+        if is_admin_global() and form.unidade.data in UNIDADES_VALIDAS:
+            unidade_destino = form.unidade.data
+        else:
+            unidade_destino = usuario.unidade
+
+        slop_tipo = form.slop_tipo.data if form.slop_tipo.data in SLOP_TIPOS_VALIDOS else 'microbiologia'
+
+        eq = EquipamentoPhmetro(
+            unidade=unidade_destino,
+            identificacao=form.identificacao.data.strip(),
+            modelo=(form.modelo.data or '').strip(),
+            numero_serie=(form.numero_serie.data or '').strip(),
+            validade_calibracao=form.validade_calibracao.data,
+            criterio_aceitacao=(form.criterio_aceitacao.data or '').strip(),
+            criterio_tolerancia=form.criterio_tolerancia.data,
+            slop_tipo=slop_tipo,
+        )
+        db.session.add(eq)
+        db.session.commit()
+
+        _gerar_qr_phmetro_arquivo(eq)
+
+        flash('Equipamento/pHmetro cadastrado e QR Code gerado com sucesso!', 'success')
+        return redirect(url_for('main.phmetro_detalhe', id=eq.id))
+
+    return render_template('phmetros_form.html', form=form, editar=False)
+
+
+@bp.route('/phmetros/<int:id>/editar', methods=['GET', 'POST'])
+@admin_requerido
+def phmetros_editar(id):
+    usuario = get_usuario_atual()
+    eq = db.session.get(EquipamentoPhmetro, id) or abort(404)
+    verificar_acesso_unidade(eq.unidade)
+
+    form = PhmetroForm(obj=eq)
+
+    if form.validate_on_submit():
+        if is_admin_global() and form.unidade.data in UNIDADES_VALIDAS:
+            eq.unidade = form.unidade.data
+        else:
+            eq.unidade = usuario.unidade
+
+        eq.identificacao = form.identificacao.data.strip()
+        eq.modelo = (form.modelo.data or '').strip()
+        eq.numero_serie = (form.numero_serie.data or '').strip()
+        eq.validade_calibracao = form.validade_calibracao.data
+        eq.criterio_aceitacao = (form.criterio_aceitacao.data or '').strip()
+        eq.criterio_tolerancia = form.criterio_tolerancia.data
+        if form.slop_tipo.data in SLOP_TIPOS_VALIDOS:
+            eq.slop_tipo = form.slop_tipo.data
+
+        db.session.commit()
+        flash('Equipamento/pHmetro atualizado com sucesso!', 'success')
+        return redirect(url_for('main.phmetro_detalhe', id=eq.id))
+
+    return render_template('phmetros_form.html', form=form, editar=True, equipamento=eq)
+
+
+@bp.route('/phmetros/<int:id>/excluir', methods=['POST'])
+@admin_requerido
+def phmetros_excluir(id):
+    eq = db.session.get(EquipamentoPhmetro, id) or abort(404)
+    verificar_acesso_unidade(eq.unidade)
+
+    db.session.delete(eq)
+    db.session.commit()
+    flash('Equipamento/pHmetro excluído com sucesso!', 'success')
+    return redirect(url_for('main.phmetros_index'))
+
+
+@bp.route('/phmetros/<int:id>')
+@login_requerido
+def phmetro_detalhe(id):
+    eq = db.session.get(EquipamentoPhmetro, id) or abort(404)
+    verificar_acesso_unidade(eq.unidade)
+
+    hoje = datetime.now(SP_TZ).date()
+    padroes = PadraoPhmetro.query.filter_by(equipamento_id=eq.id).order_by(PadraoPhmetro.nome.asc()).all()
+
+    todas_verificacoes = (
+        VerificacaoPhmetro.query.filter_by(equipamento_id=eq.id)
+        .order_by(VerificacaoPhmetro.data_hora.asc())
+        .all()
+    )
+
+    meses_chaves = set()
+    for v in todas_verificacoes:
+        dt_sp = v.get_data_hora_sp()
+        if dt_sp:
+            meses_chaves.add((dt_sp.year, dt_sp.month))
+
+    meses_disponiveis = [f'{mes:02d}-{ano}' for (ano, mes) in sorted(meses_chaves, reverse=True)]
+    mes_param = request.args.get('mes', '').strip()
+
+    if mes_param:
+        parsed = parse_mes_ano(mes_param)
+        if parsed:
+            mes_sel, ano_sel = parsed
+            mes_selecionado = f'{mes_sel:02d}-{ano_sel}'
+        else:
+            mes_selecionado = meses_disponiveis[0] if meses_disponiveis else hoje.strftime('%m-%Y')
+    else:
+        mes_selecionado = meses_disponiveis[0] if meses_disponiveis else hoje.strftime('%m-%Y')
+
+    parsed_sel = parse_mes_ano(mes_selecionado)
+    if parsed_sel:
+        mes_num, ano_num = parsed_sel
+        verificacoes = [
+            v for v in todas_verificacoes
+            if v.get_data_hora_sp()
+            and v.get_data_hora_sp().month == mes_num
+            and v.get_data_hora_sp().year == ano_num
+        ]
+    else:
+        verificacoes = todas_verificacoes
+
+    form_padrao = PadraoPhmetroForm()
+
+    return render_template(
+        'phmetros_detalhe.html',
+        equipamento=eq,
+        padroes=padroes,
+        verificacoes=verificacoes,
+        meses_disponiveis=meses_disponiveis,
+        mes_selecionado=mes_selecionado,
+        form_padrao=form_padrao,
+        hoje=hoje,
+    )
+
+
+@bp.route('/phmetros/<int:id>/padroes/adicionar', methods=['POST'])
+@login_requerido
+def phmetros_adicionar_padrao(id):
+    eq = db.session.get(EquipamentoPhmetro, id) or abort(404)
+    verificar_acesso_unidade(eq.unidade)
+
+    form = PadraoPhmetroForm()
+    if form.validate_on_submit():
+        padrao = PadraoPhmetro(
+            equipamento_id=eq.id,
+            nome=form.nome.data.strip(),
+            valor_convencional=form.valor_convencional.data,
+            lote=(form.lote.data or '').strip(),
+            fabricante=(form.fabricante.data or '').strip(),
+            validade_padrao=form.validade_padrao.data,
+        )
+        db.session.add(padrao)
+        db.session.commit()
+        flash('Solução padrão adicionada com sucesso!', 'success')
+    else:
+        flash('Verifique os campos obrigatórios ao adicionar o padrão.', 'danger')
+
+    return redirect(url_for('main.phmetro_detalhe', id=eq.id))
+
+
+@bp.route('/phmetros/padroes/<int:pid>/excluir', methods=['POST'])
+@admin_requerido
+def phmetros_excluir_padrao(pid):
+    padrao = db.session.get(PadraoPhmetro, pid) or abort(404)
+    eq = padrao.equipamento
+    verificar_acesso_unidade(eq.unidade)
+
+    # Preserva verificações históricas desvinculando o padrao_id antes de excluir
+    VerificacaoPhmetro.query.filter_by(padrao_id=padrao.id).update({'padrao_id': None})
+    db.session.delete(padrao)
+    db.session.commit()
+    flash('Padrão excluído com sucesso!', 'success')
+    return redirect(url_for('main.phmetro_detalhe', id=eq.id))
+
+
+@bp.route('/phmetros/<int:id>/verificar', methods=['GET', 'POST'])
+@login_requerido
+def phmetros_verificar(id):
+    usuario = get_usuario_atual()
+    eq = db.session.get(EquipamentoPhmetro, id) or abort(404)
+    verificar_acesso_unidade(eq.unidade)
+
+    padroes = PadraoPhmetro.query.filter_by(equipamento_id=eq.id).order_by(PadraoPhmetro.nome.asc()).all()
+    padroes_valores = {p.id: p.valor_convencional for p in padroes}
+
+    form = VerificacaoPhmetroForm()
+    _popular_padroes_form(form, padroes)
+
+    if not usuario.is_admin:
+        form.responsavel.data = usuario.username
+
+    if form.validate_on_submit():
+        padrao_id_sel = form.padrao_id.data or 0
+        if padrao_id_sel and padrao_id_sel in padroes_valores:
+            padrao_id_final = padrao_id_sel
+        else:
+            padrao_id_final = None
+
+        valor_padrao = form.valor_padrao.data
+        resultado_obtido = form.resultado_obtido.data
+        diferenca = round(resultado_obtido - valor_padrao, 4)
+
+        status_final = form.status.data if form.status.data in STATUS_PHMETRO_VALIDOS else 'Aprovado'
+        responsavel_final = form.responsavel.data.strip() if usuario.is_admin else usuario.username
+
+        if usuario.is_admin and form.data_manual.data:
+            data_hora_utc = sp_naive_to_utc_naive(form.data_manual.data)
+        else:
+            data_hora_utc = utc_now_naive()
+
+        verificacao = VerificacaoPhmetro(
+            equipamento_id=eq.id,
+            padrao_id=padrao_id_final,
+            data_hora=data_hora_utc,
+            valor_padrao=valor_padrao,
+            resultado_obtido=resultado_obtido,
+            diferenca=diferenca,
+            slop_curva=form.slop_curva.data,
+            status=status_final,
+            responsavel=responsavel_final,
+        )
+        db.session.add(verificacao)
+        db.session.commit()
+        flash('Verificação do pHmetro registrada com sucesso!', 'success')
+        return redirect(url_for('main.phmetro_detalhe', id=eq.id))
+
+    if request.method == 'POST' and form.errors:
+        flash('Verifique os campos obrigatórios do formulário.', 'danger')
+
+    return render_template(
+        'phmetros_verificar.html',
+        form=form,
+        equipamento=eq,
+        padroes=padroes,
+        padroes_valores=padroes_valores,
+        editar=False,
+    )
+
+
+@bp.route('/phmetros/verificacao/<int:vid>/editar', methods=['GET', 'POST'])
+@admin_requerido
+def phmetros_editar_verificacao(vid):
+    verificacao = db.session.get(VerificacaoPhmetro, vid) or abort(404)
+    eq = verificacao.equipamento
+    verificar_acesso_unidade(eq.unidade)
+
+    padroes = PadraoPhmetro.query.filter_by(equipamento_id=eq.id).order_by(PadraoPhmetro.nome.asc()).all()
+    padroes_valores = {p.id: p.valor_convencional for p in padroes}
+
+    form = VerificacaoPhmetroForm(obj=verificacao)
+    _popular_padroes_form(form, padroes)
+
+    if request.method == 'GET':
+        form.padrao_id.data = verificacao.padrao_id or 0
+        dt_sp = verificacao.get_data_hora_sp()
+        if dt_sp:
+            form.data_manual.data = dt_sp.replace(tzinfo=None)
+
+    if form.validate_on_submit():
+        padrao_id_sel = form.padrao_id.data or 0
+        verificacao.padrao_id = padrao_id_sel if padrao_id_sel in padroes_valores else None
+        verificacao.valor_padrao = form.valor_padrao.data
+        verificacao.resultado_obtido = form.resultado_obtido.data
+        verificacao.diferenca = round(form.resultado_obtido.data - form.valor_padrao.data, 4)
+        verificacao.slop_curva = form.slop_curva.data
+        if form.status.data in STATUS_PHMETRO_VALIDOS:
+            verificacao.status = form.status.data
+        verificacao.responsavel = form.responsavel.data.strip()
+        if form.data_manual.data:
+            verificacao.data_hora = sp_naive_to_utc_naive(form.data_manual.data)
+
+        db.session.commit()
+        flash('Verificação do pHmetro atualizada com sucesso!', 'success')
+        return redirect(url_for('main.phmetro_detalhe', id=eq.id))
+
+    return render_template(
+        'phmetros_verificar.html',
+        form=form,
+        equipamento=eq,
+        padroes=padroes,
+        padroes_valores=padroes_valores,
+        editar=True,
+        verificacao=verificacao,
+    )
+
+
+@bp.route('/phmetros/verificacao/<int:vid>/excluir', methods=['POST'])
+@admin_requerido
+def phmetros_excluir_verificacao(vid):
+    verificacao = db.session.get(VerificacaoPhmetro, vid) or abort(404)
+    eq = verificacao.equipamento
+    verificar_acesso_unidade(eq.unidade)
+
+    db.session.delete(verificacao)
+    db.session.commit()
+    flash('Verificação do pHmetro excluída com sucesso!', 'success')
+    return redirect(request.referrer or url_for('main.phmetro_detalhe', id=eq.id))
+
+
+@bp.route('/phmetros/<int:id>/qr')
+@login_requerido
+def phmetros_qr(id):
+    eq = db.session.get(EquipamentoPhmetro, id) or abort(404)
+    verificar_acesso_unidade(eq.unidade)
+
+    img = _gerar_qr_phmetro_arquivo(eq)
+
+    buffer = io.BytesIO()
+    img.save(buffer, format='PNG')
+    buffer.seek(0)
+
+    return send_file(
+        buffer,
+        mimetype='image/png',
+        download_name=f'ph_{eq.unidade}_{eq.id}.png',
+    )
+
+
+@bp.route('/phmetros/<int:id>/exportar-excel')
+@login_requerido
+def phmetros_exportar_excel(id):
+    eq = db.session.get(EquipamentoPhmetro, id) or abort(404)
+    verificar_acesso_unidade(eq.unidade)
+
+    query = VerificacaoPhmetro.query.filter_by(equipamento_id=eq.id)
+    mes_param = request.args.get('mes', '').strip()
+    if mes_param:
+        parsed = parse_mes_ano(mes_param)
+        if parsed:
+            mes_num, ano_num = parsed
+            inicio_sp = SP_TZ.localize(datetime(ano_num, mes_num, 1, 0, 0, 0))
+            fim_sp = SP_TZ.localize(
+                datetime(ano_num + 1, 1, 1, 0, 0, 0) if mes_num == 12 else datetime(ano_num, mes_num + 1, 1, 0, 0, 0)
+            )
+            query = query.filter(
+                VerificacaoPhmetro.data_hora >= inicio_sp.astimezone(pytz.utc).replace(tzinfo=None),
+                VerificacaoPhmetro.data_hora < fim_sp.astimezone(pytz.utc).replace(tzinfo=None),
+            )
+
+    verificacoes = query.order_by(VerificacaoPhmetro.data_hora.asc()).all()
+
+    dados_verif = []
+    for v in verificacoes:
+        dt_sp = v.get_data_hora_sp()
+        dados_verif.append({
+            'Unidade': eq.unidade,
+            'Data': dt_sp.strftime('%d/%m/%Y') if dt_sp else '',
+            'Hora': dt_sp.strftime('%H:%M') if dt_sp else '',
+            'Padrão': v.padrao.nome if v.padrao else 'Manual',
+            'Valor Padrão': v.valor_padrao,
+            'Resultado Obtido': v.resultado_obtido,
+            'Diferença': v.diferenca,
+            'Slop da Curva (%)': v.slop_curva,
+            'Status': v.status,
+            'Responsável': v.responsavel,
+        })
+
+    dados_padroes = []
+    for p in eq.padroes:
+        dados_padroes.append({
+            'Equipamento': eq.identificacao,
+            'Modelo': eq.modelo or '',
+            'Nº Série': eq.numero_serie or '',
+            'Validade Calibração': eq.validade_calibracao.strftime('%d/%m/%Y') if eq.validade_calibracao else '',
+            'Padrão': p.nome,
+            'Valor Convencional': p.valor_convencional,
+            'Lote': p.lote or '',
+            'Fabricante': p.fabricante or '',
+            'Validade Padrão': p.validade_padrao.strftime('%d/%m/%Y') if p.validade_padrao else '',
+        })
+
+    output = io.BytesIO()
+    with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
+        pd.DataFrame(dados_verif).to_excel(writer, index=False, sheet_name='Verificações')
+        pd.DataFrame(dados_padroes).to_excel(writer, index=False, sheet_name='Padrões')
+
+    output.seek(0)
+    filename = f'phmetro_{eq.unidade}_{eq.id}.xlsx'
+    return send_file(output, download_name=filename, as_attachment=True)
+
 
 
 @bp.route('/manual')

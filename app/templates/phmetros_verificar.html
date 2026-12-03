@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ 'Editar Verificação' if editar else 'Verificar pHmetro' }} — {{ equipamento.identificacao }}{% endblock %}
+
+{% block breadcrumb %}
+<a href="{{ url_for('main.phmetros_index') }}">pHmetros</a>
+<span class="sep">&gt;</span>
+<a href="{{ url_for('main.phmetro_detalhe', id=equipamento.id) }}">{{ equipamento.identificacao }}</a>
+<span class="sep">&gt;</span>
+<span class="current">{{ 'Editar verificação' if editar else 'Verificar' }}</span>
+{% endblock %}
+
+{% block content %}
+<div class="lm-form-card" id="ph-verificar-root"
+     data-tolerancia="{{ equipamento.criterio_tolerancia if equipamento.criterio_tolerancia is not none else '' }}"
+     data-slop-tipo="{{ equipamento.slop_tipo or 'na' }}"
+     data-editar="{{ '1' if editar else '0' }}">
+  <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="lm-h1 mb-0">{{ 'Editar verificação' if editar else 'Verificar pHmetro' }}</h1>
+    <a href="{{ url_for('main.phmetro_detalhe', id=equipamento.id) }}" class="btn-lm-outline btn-sm-lm">
+      <svg class="lm-icon" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      <span>Voltar</span>
+    </a>
+  </div>
+
+  <!-- Contexto do equipamento -->
+  <div class="lm-context-box">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+      <span class="lm-id-code">{{ equipamento.identificacao }}</span>
+      <span class="lm-unit-tag">{{ unidades_labels.get(equipamento.unidade, equipamento.unidade or 'RJ') }}</span>
+    </div>
+    <div class="lm-context-grid">
+      <div><span class="text-lm-2">Modelo:</span> <strong class="text-lm-1">{{ equipamento.modelo or '—' }}</strong></div>
+      <div>
+        <span class="text-lm-2">Slop:</span>
+        <strong class="text-lm-1">
+          {% if equipamento.slop_tipo == 'microbiologia' %}
+            Microbiologia (95 a 105%)
+          {% elif equipamento.slop_tipo == 'fisico_quimico' %}
+            Físico-químico (92 a 102%)
+          {% else %}
+            N.A
+          {% endif %}
+        </strong>
+      </div>
+      {% if equipamento.criterio_aceitacao %}
+      <div style="grid-column: 1 / -1;">
+        <span class="text-lm-2">Critério de aceitação:</span>
+        <strong class="text-lm-1">{{ equipamento.criterio_aceitacao }}</strong>
+        {% if equipamento.criterio_tolerancia is not none %}
+          <span class="lm-unit-tag ms-1 tabular-nums">±{{ "%.2f"|format(equipamento.criterio_tolerancia) }}</span>
+        {% endif %}
+      </div>
+      {% elif equipamento.criterio_tolerancia is not none %}
+      <div><span class="text-lm-2">Tolerância:</span> <strong class="text-lm-1 tabular-nums">±{{ "%.2f"|format(equipamento.criterio_tolerancia) }}</strong></div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if editar %}
+  <div class="lm-banner lm-banner-info mb-3">
+    <div class="lm-banner-body">
+      <svg class="lm-icon" width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="16" x2="12" y2="12"/>
+        <line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <span>Você está editando uma verificação registrada na ficha MM-05-AT-161.</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <form method="POST" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="mb-3">
+      {{ form.padrao_id.label(class="form-label") }}
+      {{ form.padrao_id(class="form-select" + (" is-invalid" if form.padrao_id.errors else ""), id="ph-padrao-select") }}
+      <div class="form-text">Ao selecionar um padrão cadastrado, o valor do padrão é preenchido automaticamente.</div>
+      {% for error in form.padrao_id.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-6 col-sm-4">
+        {{ form.valor_padrao.label(class="form-label") }}
+        {{ form.valor_padrao(
+          class="form-control temp-input" + (" is-invalid" if form.valor_padrao.errors else ""),
+          id="ph-valor-padrao",
+          inputmode="decimal",
+          step="0.01",
+          data_decimal="true",
+          placeholder="Ex: 7.00"
+        ) }}
+        {% for error in form.valor_padrao.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="col-6 col-sm-4">
+        {{ form.resultado_obtido.label(class="form-label") }}
+        {{ form.resultado_obtido(
+          class="form-control temp-input" + (" is-invalid" if form.resultado_obtido.errors else ""),
+          id="ph-resultado-obtido",
+          inputmode="decimal",
+          step="0.01",
+          data_decimal="true",
+          placeholder="Ex: 7.02"
+        ) }}
+        {% for error in form.resultado_obtido.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="col-12 col-sm-4">
+        {{ form.slop_curva.label(class="form-label") }}
+        {{ form.slop_curva(
+          class="form-control temp-input" + (" is-invalid" if form.slop_curva.errors else ""),
+          id="ph-slop-curva",
+          inputmode="decimal",
+          step="0.1",
+          data_decimal="true",
+          placeholder="Ex: 99.5"
+        ) }}
+        {% for error in form.slop_curva.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Cálculo ao vivo da Diferença e Sugestão de Status -->
+    <div class="lm-context-box d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3" aria-live="polite">
+      <div>
+        <span class="small text-lm-2 d-block">Diferença (Resultado − Padrão)</span>
+        <span id="ph-diff-display" class="fw-semibold fs-6 text-lm-1 tabular-nums">—</span>
+      </div>
+      <div class="text-end">
+        <span class="small text-lm-2 d-block">Avaliação sugerida</span>
+        <span id="ph-status-hint" class="lm-status-pill" style="background-color: #FFFFFF; border: 1px solid var(--lm-border-btn); color: var(--lm-ink-2);">
+          Aguardando valores
+        </span>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+      <div class="col-12 col-sm-6">
+        {{ form.status.label(class="form-label") }}
+        {{ form.status(class="form-select" + (" is-invalid" if form.status.errors else ""), id="ph-status-select") }}
+        {% for error in form.status.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+
+      <div class="col-12 col-sm-6">
+        {{ form.responsavel.label(class="form-label") }}
+        {% if session.get('is_admin') %}
+          {{ form.responsavel(class="form-control" + (" is-invalid" if form.responsavel.errors else ""), placeholder="Nome do analista") }}
+        {% else %}
+          {{ form.responsavel(class="form-control" + (" is-invalid" if form.responsavel.errors else ""), readonly=true) }}
+        {% endif %}
+        {% for error in form.responsavel.errors %}
+          <div class="invalid-feedback">{{ error }}</div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if session.get('is_admin') %}
+    <div class="mb-3">
+      {{ form.data_manual.label(class="form-label") }}
+      {{ form.data_manual(class="form-control" + (" is-invalid" if form.data_manual.errors else "")) }}
+      <div class="form-text">Preencha apenas se precisar lançar ou corrigir a data/hora.</div>
+      {% for error in form.data_manual.errors %}
+        <div class="invalid-feedback">{{ error }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="d-grid d-sm-flex justify-content-sm-end gap-2 mt-4 pt-3 border-top">
+      <a href="{{ url_for('main.phmetro_detalhe', id=equipamento.id) }}" class="btn-lm-outline">Cancelar</a>
+      <button type="submit" class="btn-lm-primary px-4 py-2">
+        {{ 'Salvar alterações' if editar else form.submit.label.text }}
+      </button>
+    </div>
+  </form>
+</div>
+
+<script id="ph-padroes-json" type="application/json">{{ padroes_valores|tojson }}</script>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const root = document.getElementById('ph-verificar-root');
+  const padraoSelect = document.getElementById('ph-padrao-select');
+  const valorInput = document.getElementById('ph-valor-padrao');
+  const resultadoInput = document.getElementById('ph-resultado-obtido');
+  const slopInput = document.getElementById('ph-slop-curva');
+  const statusSelect = document.getElementById('ph-status-select');
+  const diffDisplay = document.getElementById('ph-diff-display');
+  const statusHint = document.getElementById('ph-status-hint');
+  const jsonEl = document.getElementById('ph-padroes-json');
+
+  if (!root || !valorInput || !resultadoInput) return;
+
+  let padroesValores = {};
+  try {
+    padroesValores = JSON.parse(jsonEl ? jsonEl.textContent : '{}');
+  } catch (e) {
+    padroesValores = {};
+  }
+
+  const toleranciaRaw = root.dataset.tolerancia;
+  const tolerancia = toleranciaRaw !== '' ? parseFloat(toleranciaRaw) : null;
+  const slopTipo = root.dataset.slopTipo || 'na';
+  const isEditar = root.dataset.editar === '1';
+  let statusAlteradoManualmente = isEditar;
+
+  if (statusSelect) {
+    statusSelect.addEventListener('change', function () {
+      statusAlteradoManualmente = true;
+    });
+  }
+
+  function parseNum(el) {
+    if (!el) return NaN;
+    const v = String(el.value || '').trim().replace(',', '.');
+    if (v === '') return NaN;
+    return parseFloat(v);
+  }
+
+  function recalcular() {
+    const vp = parseNum(valorInput);
+    const ro = parseNum(resultadoInput);
+    const slop = parseNum(slopInput);
+
+    if (isNaN(vp) || isNaN(ro)) {
+      diffDisplay.textContent = '—';
+      statusHint.className = 'lm-status-pill';
+      statusHint.style.cssText = 'background-color:#FFFFFF;border:1px solid var(--lm-border-btn);color:var(--lm-ink-2);';
+      statusHint.textContent = 'Aguardando valores';
+      return;
+    }
+
+    const diff = ro - vp;
+    const diffRounded = Math.round(diff * 10000) / 10000;
+    const sinal = diffRounded > 0 ? '+' : '';
+    diffDisplay.textContent = sinal + diffRounded.toFixed(2);
+
+    const motivos = [];
+    if (tolerancia !== null && !isNaN(tolerancia) && Math.abs(diffRounded) > tolerancia + 1e-9) {
+      motivos.push('Diferença fora de ±' + tolerancia.toFixed(2));
+    }
+
+    if (!isNaN(slop)) {
+      if (slopTipo === 'microbiologia' && (slop < 95 || slop > 105)) {
+        motivos.push('Slop fora de 95–105%');
+      } else if (slopTipo === 'fisico_quimico' && (slop < 92 || slop > 102)) {
+        motivos.push('Slop fora de 92–102%');
+      }
+    }
+
+    const aprovado = motivos.length === 0;
+    statusHint.style.cssText = '';
+    if (aprovado) {
+      statusHint.className = 'lm-status-pill lm-status-ok';
+      statusHint.textContent = 'Aprovado';
+    } else {
+      statusHint.className = 'lm-status-pill lm-status-danger';
+      statusHint.textContent = 'Reprovado (' + motivos.join(' · ') + ')';
+    }
+
+    if (statusSelect && !statusAlteradoManualmente) {
+      statusSelect.value = aprovado ? 'Aprovado' : 'Reprovado';
+    }
+  }
+
+  if (padraoSelect) {
+    padraoSelect.addEventListener('change', function () {
+      const val = padroesValores[this.value];
+      if (val !== undefined && val !== null) {
+        valorInput.value = val;
+        recalcular();
+      }
+    });
+  }
+
+  valorInput.addEventListener('input', recalcular);
+  resultadoInput.addEventListener('input', recalcular);
+  if (slopInput) slopInput.addEventListener('input', recalcular);
+
+  recalcular();
+});
+</script>
+{% endblock %}

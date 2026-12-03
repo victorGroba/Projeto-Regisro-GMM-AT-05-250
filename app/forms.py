@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from wtforms import StringField, FloatField, SubmitField, PasswordField, SelectField, BooleanField
 from wtforms.validators import DataRequired, InputRequired, Optional, Length, EqualTo
-from wtforms.fields import DateTimeLocalField
+from wtforms.fields import DateField, DateTimeLocalField
 
 UNIDADE_CHOICES = [
     ('RJ', 'Rio de Janeiro (RJ)'),
@@ -76,3 +76,71 @@ class ResetarSenhaForm(FlaskForm):
         validators=[DataRequired(), EqualTo('nova_senha', message='As senhas não conferem.')]
     )
     submit = SubmitField('Redefinir Senha')
+
+
+SLOP_TIPO_CHOICES = [
+    ('microbiologia', 'Microbiologia (95% a 105%)'),
+    ('fisico_quimico', 'Físico-químico (92% a 102%)'),
+    ('na', 'Não Aplicável (N/A)'),
+]
+
+STATUS_PHMETRO_CHOICES = [
+    ('Aprovado', 'Aprovado'),
+    ('Reprovado', 'Reprovado'),
+]
+
+
+class PhmetroForm(FlaskForm):
+    unidade = SelectField('Unidade', choices=UNIDADE_CHOICES, default='RJ', validators=[Optional()])
+    identificacao = StringField('Identificação', validators=[DataRequired(), Length(max=100)])
+    modelo = StringField('Modelo', validators=[Optional(), Length(max=100)])
+    numero_serie = StringField('Nº de Série', validators=[Optional(), Length(max=100)])
+    validade_calibracao = DateField('Validade da Calibração', format='%Y-%m-%d', validators=[Optional()])
+    criterio_aceitacao = StringField('Critério de Aceitação', validators=[Optional(), Length(max=200)])
+    criterio_tolerancia = FloatField('Critério de Tolerância (±)', validators=[Optional()])
+    slop_tipo = SelectField(
+        'Tipo de Slop da Curva',
+        choices=SLOP_TIPO_CHOICES,
+        default='microbiologia',
+        validators=[DataRequired()],
+    )
+    submit = SubmitField('Salvar Equipamento')
+
+
+class PadraoPhmetroForm(FlaskForm):
+    nome = StringField('Nome / Solução Padrão', validators=[DataRequired(), Length(max=100)])
+    valor_convencional = FloatField(
+        'Valor Convencional',
+        validators=[InputRequired(message='Informe o valor convencional.')],
+    )
+    lote = StringField('Lote', validators=[Optional(), Length(max=100)])
+    fabricante = StringField('Fabricante', validators=[Optional(), Length(max=100)])
+    validade_padrao = DateField('Validade do Padrão', format='%Y-%m-%d', validators=[Optional()])
+    submit = SubmitField('Adicionar Padrão')
+
+
+class VerificacaoPhmetroForm(FlaskForm):
+    padrao_id = SelectField('Padrão Utilizado', coerce=int, default=0, validators=[Optional()])
+    valor_padrao = FloatField(
+        'Valor do Padrão',
+        validators=[InputRequired(message='Informe o valor do padrão.')],
+    )
+    resultado_obtido = FloatField(
+        'Resultado Obtido',
+        validators=[InputRequired(message='Informe o resultado obtido.')],
+    )
+    slop_curva = FloatField('Slop da Curva (%)', validators=[Optional()])
+    status = SelectField(
+        'Status',
+        choices=STATUS_PHMETRO_CHOICES,
+        default='Aprovado',
+        validators=[DataRequired()],
+    )
+    responsavel = StringField('Responsável', validators=[DataRequired(), Length(max=100)])
+    data_manual = DateTimeLocalField(
+        'Data/Hora (somente para administradores)',
+        format='%Y-%m-%dT%H:%M',
+        validators=[Optional()],
+    )
+    submit = SubmitField('Registrar Verificação')
+
