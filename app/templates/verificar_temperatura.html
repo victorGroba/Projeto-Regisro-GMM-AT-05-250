@@ -76,48 +76,63 @@
   <form method="POST" novalidate>
     {{ form.hidden_tag() }}
 
-    <div class="row g-3 mb-3">
+    <div class="row g-3 mb-2">
       <div class="col-12 col-sm-4">
         {{ form.temperatura_atual.label(class="form-label") }}
-        {{ form.temperatura_atual(
-          class="form-control temp-input" + (" is-invalid" if form.temperatura_atual.errors else ""),
-          inputmode="decimal",
-          step="0.1",
-          data_decimal="true",
-          placeholder="Ex: 4.5"
-        ) }}
+        <div class="input-group lm-temp-group">
+          <button type="button" class="btn-lm-sign" data-sign-target="temperatura_atual"
+                  title="Alternar sinal negativo/positivo (±)" aria-label="Alternar sinal negativo ou positivo para Temperatura Atual">±</button>
+          {{ form.temperatura_atual(
+            class="form-control temp-input" + (" is-invalid" if form.temperatura_atual.errors else ""),
+            inputmode="decimal",
+            step="0.1",
+            data_decimal="true",
+            placeholder="Ex: -22.1 ou 4.5"
+          ) }}
+        </div>
         {% for error in form.temperatura_atual.errors %}
-          <div class="invalid-feedback">{{ error }}</div>
+          <div class="invalid-feedback d-block">{{ error }}</div>
         {% endfor %}
       </div>
 
-      <div class="col-6 col-sm-4">
+      <div class="col-12 col-sm-4">
         {{ form.temperatura_max.label(class="form-label") }}
-        {{ form.temperatura_max(
-          class="form-control temp-input" + (" is-invalid" if form.temperatura_max.errors else ""),
-          inputmode="decimal",
-          step="0.1",
-          data_decimal="true",
-          placeholder="Máx"
-        ) }}
+        <div class="input-group lm-temp-group">
+          <button type="button" class="btn-lm-sign" data-sign-target="temperatura_max"
+                  title="Alternar sinal negativo/positivo (±)" aria-label="Alternar sinal negativo ou positivo para Temperatura Máxima">±</button>
+          {{ form.temperatura_max(
+            class="form-control temp-input" + (" is-invalid" if form.temperatura_max.errors else ""),
+            inputmode="decimal",
+            step="0.1",
+            data_decimal="true",
+            placeholder="Máx"
+          ) }}
+        </div>
         {% for error in form.temperatura_max.errors %}
-          <div class="invalid-feedback">{{ error }}</div>
+          <div class="invalid-feedback d-block">{{ error }}</div>
         {% endfor %}
       </div>
 
-      <div class="col-6 col-sm-4">
+      <div class="col-12 col-sm-4">
         {{ form.temperatura_min.label(class="form-label") }}
-        {{ form.temperatura_min(
-          class="form-control temp-input" + (" is-invalid" if form.temperatura_min.errors else ""),
-          inputmode="decimal",
-          step="0.1",
-          data_decimal="true",
-          placeholder="Mín"
-        ) }}
+        <div class="input-group lm-temp-group">
+          <button type="button" class="btn-lm-sign" data-sign-target="temperatura_min"
+                  title="Alternar sinal negativo/positivo (±)" aria-label="Alternar sinal negativo ou positivo para Temperatura Mínima">±</button>
+          {{ form.temperatura_min(
+            class="form-control temp-input" + (" is-invalid" if form.temperatura_min.errors else ""),
+            inputmode="decimal",
+            step="0.1",
+            data_decimal="true",
+            placeholder="Mín"
+          ) }}
+        </div>
         {% for error in form.temperatura_min.errors %}
-          <div class="invalid-feedback">{{ error }}</div>
+          <div class="invalid-feedback d-block">{{ error }}</div>
         {% endfor %}
       </div>
+    </div>
+    <div class="form-text mb-3">
+      Para temperaturas negativas (freezers), toque no botão <strong>±</strong> antes ou depois de digitar o valor (ex.: <code>-22.1</code>).
     </div>
 
     <div class="mb-3">

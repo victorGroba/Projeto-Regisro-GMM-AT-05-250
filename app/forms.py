@@ -9,6 +9,18 @@ UNIDADE_CHOICES = [
 ]
 
 
+class DecimalFloatField(FloatField):
+    """Aceita ponto, vírgula e sinal negativo Unicode (−) em temperaturas."""
+
+    def process_formdata(self, valuelist):
+        if valuelist:
+            valuelist = [
+                v.strip().replace(',', '.').replace('\u2212', '-') if isinstance(v, str) else v
+                for v in valuelist
+            ]
+        return super().process_formdata(valuelist)
+
+
 class TermometroForm(FlaskForm):
     unidade = SelectField('Unidade', choices=UNIDADE_CHOICES, default='RJ', validators=[Optional()])
     setor = StringField('Setor', validators=[DataRequired()])
@@ -20,12 +32,12 @@ class TermometroForm(FlaskForm):
 
 
 class VerificacaoForm(FlaskForm):
-    temperatura_atual = FloatField(
+    temperatura_atual = DecimalFloatField(
         'Temperatura Atual (°C)',
         validators=[InputRequired(message='Informe a temperatura atual.')]
     )
-    temperatura_max = FloatField('Temperatura Máxima (°C)', validators=[Optional()])
-    temperatura_min = FloatField('Temperatura Mínima (°C)', validators=[Optional()])
+    temperatura_max = DecimalFloatField('Temperatura Máxima (°C)', validators=[Optional()])
+    temperatura_min = DecimalFloatField('Temperatura Mínima (°C)', validators=[Optional()])
     responsavel = StringField('Responsável', validators=[DataRequired()])
     observacao_personalizada = StringField('Descreva a observação', validators=[Optional()])
 

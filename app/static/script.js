@@ -60,12 +60,49 @@ document.addEventListener('DOMContentLoaded', function () {
     syncGlobal();
   }
 
-  // 4. Normalização de vírgula -> ponto em campos numéricos de temperatura (teclados PT-BR mobile)
+  // 4. Normalização de vírgula -> ponto em campos numéricos (teclados PT-BR mobile)
   document.querySelectorAll('input[data-decimal="true"]').forEach(function (input) {
-    input.addEventListener('input', function () {
-      if (this.value.includes(',')) {
-        this.value = this.value.replace(',', '.');
+    const normalizeDecimal = () => {
+      if (input.value.includes(',')) {
+        input.value = input.value.replace(/,/g, '.');
       }
+    };
+    input.addEventListener('input', normalizeDecimal);
+    if (input.form) {
+      input.form.addEventListener('submit', normalizeDecimal);
+    }
+  });
+
+  // 5. Botão ± (negativo/positivo) para campos de temperatura (freezers em teclados mobile sem tecla '-')
+  document.querySelectorAll('[data-sign-target]').forEach(function (btn) {
+    const targetId = btn.getAttribute('data-sign-target');
+    const input = document.getElementById(targetId);
+    if (!input) return;
+
+    const syncSignState = () => {
+      const val = (input.value || '').trim();
+      const isNeg = val.startsWith('-');
+      btn.classList.toggle('is-negative', isNeg);
+      btn.textContent = isNeg ? '−' : '±';
+      btn.setAttribute('aria-pressed', isNeg ? 'true' : 'false');
+    };
+
+    btn.addEventListener('click', function () {
+      const raw = (input.value || '').trim().replace(/,/g, '.');
+      if (raw.startsWith('-')) {
+        input.value = raw.slice(1);
+      } else {
+        input.value = '-' + raw.replace(/^\+/, '');
+      }
+      syncSignState();
+      input.focus();
+      try {
+        const len = input.value.length;
+        input.setSelectionRange(len, len);
+      } catch (_) {}
     });
+
+    input.addEventListener('input', syncSignState);
+    syncSignState();
   });
 });

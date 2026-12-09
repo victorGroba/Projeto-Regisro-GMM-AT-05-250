@@ -191,6 +191,47 @@ h2, h3, h4, .lm-title {
   }
 }
 
+/* Botão ± para temperaturas negativas em teclados mobile */
+.lm-temp-group {
+  flex-wrap: nowrap;
+}
+
+.lm-temp-group .form-control.temp-input {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.btn-lm-sign {
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--lm-petrol);
+  background-color: var(--lm-bg);
+  border: 1px solid var(--lm-border-strong);
+  border-right: 0;
+  border-radius: var(--radius-input) 0 0 var(--radius-input);
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-lm-sign:hover {
+  background-color: #E8EFF1;
+}
+
+.btn-lm-sign.is-negative {
+  background-color: var(--lm-petrol);
+  border-color: var(--lm-petrol);
+  color: #F0F4F5;
+}
+
 /* Header divider & sidebar brand logo box */
 .lm-brand-logo-box {
   width: 38px;
