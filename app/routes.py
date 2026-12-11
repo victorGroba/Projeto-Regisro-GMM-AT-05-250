@@ -487,16 +487,109 @@ def exportar_excel(id):
             'Data': dt_sp.strftime('%d/%m/%Y'),
             'Hora': dt_sp.strftime('%H:%M'),
             'Responsável': v.responsavel,
-            'Temperatura Atual (ºC)': v.temperatura_atual,
-            'Temperatura Máxima (ºC)': v.temperatura_max,
-            'Temperatura Mínima (ºC)': v.temperatura_min,
+            'Temperatura Atual (°C)': v.temperatura_atual,
+            'Temperatura Máxima (°C)': v.temperatura_max,
+            'Temperatura Mínima (°C)': v.temperatura_min,
             'Observação': v.observacao,
         })
 
-    df = pd.DataFrame(data)
+    df = pd.DataFrame(data, columns=[
+        'Unidade', 'Data', 'Hora', 'Responsável',
+        'Temperatura Atual (°C)', 'Temperatura Máxima (°C)',
+        'Temperatura Mínima (°C)', 'Observação',
+    ])
     output = io.BytesIO()
     with pd.ExcelWriter(output, engine='xlsxwriter') as writer:
-        df.to_excel(writer, index=False, sheet_name='Verificações')
+        sheet_name = 'Verificações'
+        df.to_excel(writer, index=False, sheet_name=sheet_name, startrow=4, header=False)
+        wb = writer.book
+        ws = writer.sheets[sheet_name]
+
+        fmt_title = wb.add_format({
+            'bold': True, 'font_size': 13, 'font_color': '#FFFFFF',
+            'bg_color': '#142E34', 'align': 'left', 'valign': 'vcenter',
+        })
+        fmt_meta = wb.add_format({
+            'font_size': 10, 'font_color': '#172426', 'bg_color': '#F6F8F9',
+            'align': 'left', 'valign': 'vcenter', 'border': 1, 'border_color': '#DCE3E5',
+        })
+        fmt_header = wb.add_format({
+            'bold': True, 'font_size': 10, 'font_color': '#FFFFFF',
+            'bg_color': '#142E34', 'align': 'center', 'valign': 'vcenter',
+            'border': 1, 'border_color': '#142E34', 'text_wrap': True,
+        })
+        fmt_cell = wb.add_format({
+            'font_size': 10, 'align': 'center', 'valign': 'vcenter',
+            'border': 1, 'border_color': '#E2E8F0',
+        })
+        fmt_left = wb.add_format({
+            'font_size': 10, 'align': 'left', 'valign': 'vcenter',
+            'border': 1, 'border_color': '#E2E8F0',
+        })
+        fmt_num = wb.add_format({
+            'font_size': 10, 'align': 'center', 'valign': 'vcenter',
+            'num_format': '0.0', 'border': 1, 'border_color': '#E2E8F0',
+        })
+        fmt_max = wb.add_format({
+            'font_size': 10, 'align': 'center', 'valign': 'vcenter', 'bold': True,
+            'num_format': '0.0', 'font_color': '#9A3412', 'bg_color': '#FFF7ED',
+            'border': 1, 'border_color': '#E2E8F0',
+        })
+        fmt_min = wb.add_format({
+            'font_size': 10, 'align': 'center', 'valign': 'vcenter', 'bold': True,
+            'num_format': '0.0', 'font_color': '#075985', 'bg_color': '#F0F9FF',
+            'border': 1, 'border_color': '#E2E8F0',
+        })
+
+        ws.set_row(0, 26)
+        ws.merge_range(
+            'A1:H1',
+            f'  Lab Mattos — Controle de Temperatura (MM-05-AT-483) · {termometro.identificacao}',
+            fmt_title,
+        )
+        ws.set_row(1, 20)
+        ws.merge_range(
+            'A2:D2',
+            f'Unidade: {termometro.unidade or "RJ"}  |  Setor: {termometro.setor}  |  Equipamento: {termometro.equipamento}',
+            fmt_meta,
+        )
+        ws.merge_range(
+            'E2:H2',
+            f'Especificação: {termometro.especificacao or "—"}  |  Padrão: {termometro.padrao_identificacao or "—"}',
+            fmt_meta,
+        )
+
+        ws.set_row(3, 24)
+        for col_idx, col_name in enumerate(df.columns):
+            ws.write(3, col_idx, col_name, fmt_header)
+
+        for row_idx, row in df.iterrows():
+            excel_row = row_idx + 4
+            ws.set_row(excel_row, 19)
+            ws.write(excel_row, 0, row['Unidade'], fmt_cell)
+            ws.write(excel_row, 1, row['Data'], fmt_cell)
+            ws.write(excel_row, 2, row['Hora'], fmt_cell)
+            ws.write(excel_row, 3, row['Responsável'], fmt_left)
+            if pd.notna(row['Temperatura Atual (°C)']):
+                ws.write_number(excel_row, 4, float(row['Temperatura Atual (°C)']), fmt_num)
+            else:
+                ws.write(excel_row, 4, '—', fmt_cell)
+            if pd.notna(row['Temperatura Máxima (°C)']):
+                ws.write_number(excel_row, 5, float(row['Temperatura Máxima (°C)']), fmt_max)
+            else:
+                ws.write(excel_row, 5, '—', fmt_max)
+            if pd.notna(row['Temperatura Mínima (°C)']):
+                ws.write_number(excel_row, 6, float(row['Temperatura Mínima (°C)']), fmt_min)
+            else:
+                ws.write(excel_row, 6, '—', fmt_min)
+            ws.write(excel_row, 7, row['Observação'] or 'Nenhuma', fmt_left)
+
+        col_widths = [10, 12, 9, 22, 18, 18, 18, 28]
+        for idx, width in enumerate(col_widths):
+            ws.set_column(idx, idx, width)
+        ws.freeze_panes(4, 0)
+        ws.set_landscape()
+        ws.fit_to_pages(1, 0)
 
     output.seek(0)
     filename = f'controle_temperatura_{termometro.unidade}_{termometro.id}.xlsx'
