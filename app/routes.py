@@ -936,8 +936,11 @@ def dados_carta_controle(id, mes_ano_str):
         .all()
     )
 
-    valores = [v.temperatura_atual for v in verificacoes if v.temperatura_atual is not None]
-    datas = [v.get_data_hora_sp().strftime('%d/%m') for v in verificacoes if v.temperatura_atual is not None]
+    verifs_validas = [v for v in verificacoes if v.temperatura_atual is not None]
+    valores = [v.temperatura_atual for v in verifs_validas]
+    valores_max = [v.temperatura_max for v in verifs_validas]
+    valores_min = [v.temperatura_min for v in verifs_validas]
+    datas = [v.get_data_hora_sp().strftime('%d/%m') for v in verifs_validas]
 
     if len(valores) > 1:
         media = statistics.mean(valores)
@@ -955,32 +958,64 @@ def dados_carta_controle(id, mes_ano_str):
 
     qtd = len(datas)
 
+    datasets = [
+        {
+            'label': 'Atual (°C)',
+            'data': valores,
+            'borderColor': '#142E34',
+            'borderWidth': 2,
+            'pointBackgroundColor': '#142E34',
+            'pointRadius': 3,
+            'tension': 0,
+        },
+        {
+            'label': 'Máxima (°C)',
+            'data': valores_max,
+            'borderColor': '#DC2626',
+            'backgroundColor': '#DC2626',
+            'borderWidth': 1.5,
+            'borderDash': [4, 3],
+            'pointBackgroundColor': '#DC2626',
+            'pointRadius': 2.5,
+            'spanGaps': True,
+            'tension': 0,
+        },
+        {
+            'label': 'Mínima (°C)',
+            'data': valores_min,
+            'borderColor': '#0284C7',
+            'backgroundColor': '#0284C7',
+            'borderWidth': 1.5,
+            'borderDash': [4, 3],
+            'pointBackgroundColor': '#0284C7',
+            'pointRadius': 2.5,
+            'spanGaps': True,
+            'tension': 0,
+        },
+        {'label': '+3S (NC)', 'data': [s3_sup] * qtd, 'borderColor': '#EF4444', 'borderWidth': 1, 'pointRadius': 0},
+        {'label': '-3S (NC)', 'data': [s3_inf] * qtd, 'borderColor': '#EF4444', 'borderWidth': 1, 'pointRadius': 0},
+        {'label': '+2S (NA)', 'data': [s2_sup] * qtd, 'borderColor': '#EAB308', 'borderWidth': 1, 'pointRadius': 0, 'borderDash': [5, 5]},
+        {'label': '-2S (NA)', 'data': [s2_inf] * qtd, 'borderColor': '#EAB308', 'borderWidth': 1, 'pointRadius': 0, 'borderDash': [5, 5]},
+        {'label': '+1S', 'data': [s1_sup] * qtd, 'borderColor': '#10B981', 'borderWidth': 0.7, 'pointRadius': 0},
+        {'label': '-1S', 'data': [s1_inf] * qtd, 'borderColor': '#10B981', 'borderWidth': 0.7, 'pointRadius': 0},
+        {'label': 'Média', 'data': [media] * qtd, 'borderColor': '#F97316', 'borderWidth': 1.8, 'pointRadius': 0, 'borderDash': [2, 2]},
+    ]
+
+    max_validos = [x for x in valores_max if x is not None]
+    min_validos = [x for x in valores_min if x is not None]
+
     return jsonify({
         'mes_ano': f'{mes:02d}/{ano}',
         'unidade': termometro.unidade,
         'labels': datas,
-        'datasets': [
-            {
-                'label': 'Resultado (°C)',
-                'data': valores,
-                'borderColor': 'black',
-                'borderWidth': 2,
-                'pointBackgroundColor': 'blue',
-                'tension': 0,
-            },
-            {'label': '+3S (NC)', 'data': [s3_sup] * qtd, 'borderColor': 'red', 'borderWidth': 1, 'pointRadius': 0},
-            {'label': '-3S (NC)', 'data': [s3_inf] * qtd, 'borderColor': 'red', 'borderWidth': 1, 'pointRadius': 0},
-            {'label': '+2S (NA)', 'data': [s2_sup] * qtd, 'borderColor': '#FFD700', 'borderWidth': 1, 'pointRadius': 0, 'borderDash': [5, 5]},
-            {'label': '-2S (NA)', 'data': [s2_inf] * qtd, 'borderColor': '#FFD700', 'borderWidth': 1, 'pointRadius': 0, 'borderDash': [5, 5]},
-            {'label': '+1S', 'data': [s1_sup] * qtd, 'borderColor': 'green', 'borderWidth': 0.5, 'pointRadius': 0},
-            {'label': '-1S', 'data': [s1_inf] * qtd, 'borderColor': 'green', 'borderWidth': 0.5, 'pointRadius': 0},
-            {'label': 'Média', 'data': [media] * qtd, 'borderColor': 'orange', 'borderWidth': 2, 'pointRadius': 0, 'borderDash': [2, 2]},
-        ],
+        'datasets': datasets,
         'estatisticas': {
             'media': round(media, 2),
             'desvio': round(desvio, 4),
             'nc_sup': round(s3_sup, 2),
             'nc_inf': round(s3_inf, 2),
+            'max_mes': round(max(max_validos), 1) if max_validos else None,
+            'min_mes': round(min(min_validos), 1) if min_validos else None,
         },
     })
 

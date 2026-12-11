@@ -9,12 +9,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css', v='20261202-petrol3') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style/style.css', v='20261211-cc') }}">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     .cc-page-shell {
-      max-width: 1280px;
+      max-width: 1320px;
       margin: 0 auto;
       padding: 1.25rem 1.25rem 2rem;
     }
@@ -64,74 +64,121 @@
       background: var(--lm-surface);
       border: 1px solid var(--lm-border);
       border-radius: var(--radius-card);
-      padding: 1.4rem;
+      padding: 1.35rem;
       box-shadow: none;
     }
 
-    /* Cabeçalho SGQ formal */
-    .cc-sgq-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 0.7rem;
-    }
-
-    .cc-sgq-header img {
-      height: 38px;
-      width: auto;
-    }
-
-    .cc-sgq-title {
-      color: var(--lm-petrol);
-      font-weight: 600;
-      text-align: right;
-      font-size: 12.5px;
-      letter-spacing: 0.02em;
-    }
-
-    .title-header {
-      display: grid;
-      grid-template-columns: 2.2fr 1fr 0.7fr 0.7fr 0.8fr;
+    /* Cabeçalho SGQ Unificado (grade formal sem sobras) */
+    .cc-doc-header {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 0.75rem;
       border: 1px solid var(--lm-border-strong);
       border-radius: 8px;
       overflow: hidden;
-      margin-bottom: 1rem;
     }
 
-    .title-header > div {
-      border-right: 1px solid var(--lm-border);
-      padding: 0.42rem 0.65rem;
+    .cc-doc-header td {
+      border: 1px solid var(--lm-border-strong);
+      padding: 0.45rem 0.75rem;
+      vertical-align: middle;
+    }
+
+    .cc-doc-logo {
+      width: 190px;
+      text-align: center;
+      background: #FFFFFF;
+    }
+
+    .cc-doc-logo img {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .cc-doc-title-cell {
       text-align: center;
     }
 
-    .title-header > div:last-child {
-      border-right: none;
-    }
-
-    .title-header .th-lbl {
+    .cc-doc-sgq-sub {
       font-size: 10.5px;
-      font-weight: 500;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--lm-ink-2);
-      text-align: left;
       margin-bottom: 2px;
     }
 
-    .title-header .th-val {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--lm-ink);
+    .cc-doc-main-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--lm-petrol);
       margin: 0;
+      letter-spacing: -0.01em;
     }
 
-    /* Gráfico */
+    .cc-doc-code-cell {
+      width: 185px;
+      text-align: center;
+      background: var(--lm-bg);
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--lm-ink);
+    }
+
+    .cc-doc-code-cell strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--lm-petrol);
+    }
+
+    /* Faixa horizontal de metadados do equipamento (libera 100% de largura para a tabela) */
+    .cc-meta-strip {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      border: 1px solid var(--lm-border-strong);
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 0.9rem;
+      background: #FFFFFF;
+    }
+
+    .cc-meta-item {
+      padding: 0.42rem 0.65rem;
+      border-right: 1px solid var(--lm-border);
+      min-width: 0;
+    }
+
+    .cc-meta-item:last-child {
+      border-right: none;
+    }
+
+    .cc-meta-lbl {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--lm-ink-2);
+      margin-bottom: 2px;
+    }
+
+    .cc-meta-val {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--lm-ink);
+      word-break: break-word;
+    }
+
+    /* Gráfico em largura total */
     .chart-container {
       width: 100%;
-      height: 320px;
-      border: 1px solid var(--lm-border);
+      height: 310px;
+      border: 1px solid var(--lm-border-strong);
       border-radius: 8px;
-      padding: 0.7rem;
-      margin-bottom: 1.1rem;
+      padding: 0.6rem 0.75rem;
+      margin-bottom: 0.95rem;
       background: #FFFFFF;
       position: relative;
     }
@@ -143,34 +190,40 @@
       object-fit: contain;
     }
 
-    /* Seção de tabela + metadados laterais */
-    .data-section {
+    /* Resumo estatístico acima da tabela */
+    .cc-stats-bar {
       display: flex;
-      gap: 1.25rem;
-      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1.25rem;
+      padding: 0.5rem 0.75rem;
+      background: var(--lm-bg);
+      border: 1px solid var(--lm-border-strong);
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--lm-ink);
     }
 
+    .cc-stats-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem 1rem;
+    }
+
+    .cc-stats-items span strong {
+      color: var(--lm-petrol);
+    }
+
+    /* Tabela Carta Controle em largura total */
     .table-wrapper {
-      flex: 1;
-      min-width: 0;
+      width: 100%;
       overflow-x: auto;
     }
 
-    .info-side {
-      width: 225px;
-      flex-shrink: 0;
-      border-left: 1px solid var(--lm-border);
-      padding-left: 1.15rem;
-      font-size: 13px;
-      color: var(--lm-ink-2);
-    }
-
-    .info-side strong {
-      color: var(--lm-ink);
-      font-weight: 600;
-    }
-
-    /* Tabela Carta Controle */
     table.tabela-modelo {
       width: 100%;
       border-collapse: collapse;
@@ -178,37 +231,62 @@
       font-variant-numeric: tabular-nums;
     }
 
+    table.tabela-modelo thead {
+      display: table-header-group;
+    }
+
     table.tabela-modelo th,
     table.tabela-modelo td {
-      border: 1px solid rgba(20, 46, 52, 0.16);
-      padding: 5px 6px;
+      border: 1px solid rgba(20, 46, 52, 0.22);
+      padding: 4.5px 5px;
       text-align: center;
       vertical-align: middle;
     }
 
     table.tabela-modelo th {
-      background-color: var(--lm-bg);
+      background-color: #EEF2F5;
       font-weight: 600;
       color: var(--lm-ink);
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
-    .col-nc { background-color: #FEF2F2; }
-    .col-na { background-color: #FEFCE8; }
-    .col-s  { background-color: #ECFDF5; }
-
-    .legend-list {
-      list-style: none;
-      padding-left: 0;
-      margin-bottom: 0;
-      font-size: 12px;
-      line-height: 1.65;
+    table.tabela-modelo tbody tr:nth-child(even) td:not(.col-nc):not(.col-na):not(.col-s):not(.col-max):not(.col-min) {
+      background-color: #FAFBFB;
     }
 
+    .col-max { background-color: #FFF7ED; color: #9A3412; font-weight: 600; }
+    .col-min { background-color: #F0F9FF; color: #075985; font-weight: 600; }
+    .col-nc  { background-color: #FEF2F2; }
+    .col-na  { background-color: #FEFCE8; }
+    .col-s   { background-color: #ECFDF5; }
+
+    .val-out-of-control {
+      color: #B91C1C !important;
+      font-weight: 700 !important;
+    }
+
+    /* Rodapé SGQ de assinaturas */
     .cc-footer {
-      margin-top: 1.15rem;
-      border-top: 1px solid var(--lm-border-strong);
-      padding-top: 0.75rem;
-      font-size: 12.5px;
+      margin-top: 0.9rem;
+      border: 1px solid var(--lm-border-strong);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      background: #FFFFFF;
+      font-size: 11.5px;
+    }
+
+    .cc-footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1.6fr 0.9fr;
+      gap: 1rem;
+      align-items: end;
+    }
+
+    .cc-sign-line {
+      border-bottom: 1px solid var(--lm-ink-2);
+      height: 20px;
+      margin-top: 2px;
     }
 
     /* Responsividade Mobile / Tablet */
@@ -218,43 +296,31 @@
       }
 
       .bloco-impressao {
-        padding: 1rem;
+        padding: 0.95rem;
       }
 
-      .title-header {
-        grid-template-columns: repeat(2, 1fr);
+      .cc-meta-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .title-header > div {
+      .cc-meta-item {
         border-bottom: 1px solid var(--lm-border);
       }
 
-      .title-header > div:first-child {
-        grid-column: 1 / -1;
-        border-right: none;
-      }
-
-      .data-section {
-        flex-direction: column;
-      }
-
-      .info-side {
-        width: 100%;
-        border-left: none;
-        border-top: 1px solid var(--lm-border);
-        padding-left: 0;
-        padding-top: 1rem;
+      .cc-footer-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
       }
 
       .chart-container {
-        height: 260px;
+        height: 250px;
       }
     }
 
-    /* Impressão A4 Paisagem */
+    /* Impressão A4 Paisagem — limpa, sem cortes, 100% largura */
     @page {
       size: A4 landscape;
-      margin: 10mm;
+      margin: 8mm 10mm;
     }
 
     @media print {
@@ -266,7 +332,8 @@
         background: #FFFFFF !important;
         margin: 0 !important;
         padding: 0 !important;
-        font-size: 9.5px;
+        font-size: 9px !important;
+        color: #111111 !important;
       }
 
       .cc-page-shell {
@@ -282,29 +349,71 @@
         padding: 0 !important;
       }
 
-      .title-header {
-        grid-template-columns: 2.2fr 1fr 0.7fr 0.7fr 0.8fr !important;
+      .cc-doc-header {
         border: 1px solid #000 !important;
         border-radius: 0 !important;
+        margin-bottom: 6px !important;
         break-inside: avoid;
       }
 
-      .title-header > div {
-        border-bottom: none !important;
-        border-right: 1px solid #000 !important;
-        padding: 3px 5px;
+      .cc-doc-header td {
+        border: 1px solid #000 !important;
+        padding: 4px 8px !important;
       }
 
-      .title-header > div:last-child {
+      .cc-doc-logo {
+        width: 155px !important;
+      }
+
+      .cc-doc-logo img {
+        height: 32px !important;
+      }
+
+      .cc-doc-main-title {
+        font-size: 13.5px !important;
+        color: #000 !important;
+      }
+
+      .cc-doc-code-cell {
+        width: 155px !important;
+        font-size: 9.5px !important;
+        background: #F1F5F9 !important;
+      }
+
+      .cc-meta-strip {
+        grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+        border: 1px solid #000 !important;
+        border-radius: 0 !important;
+        margin-bottom: 6px !important;
+        break-inside: avoid;
+      }
+
+      .cc-meta-item {
+        border-right: 1px solid #000 !important;
+        border-bottom: none !important;
+        padding: 3px 6px !important;
+      }
+
+      .cc-meta-item:last-child {
         border-right: none !important;
       }
 
+      .cc-meta-lbl {
+        font-size: 8px !important;
+        color: #333 !important;
+      }
+
+      .cc-meta-val {
+        font-size: 9.5px !important;
+        color: #000 !important;
+      }
+
       .chart-container {
-        height: 225px !important;
-        padding: 4px !important;
-        margin-bottom: 8px !important;
+        height: 205px !important;
+        padding: 4px 6px !important;
+        margin-bottom: 6px !important;
         border-radius: 0 !important;
-        border-color: #CBD5E1 !important;
+        border: 1px solid #000 !important;
         break-inside: avoid;
       }
 
@@ -316,34 +425,28 @@
         display: block !important;
       }
 
-      .data-section {
-        display: flex !important;
-        flex-direction: row !important;
-        gap: 10px !important;
+      .cc-stats-bar {
+        border: 1px solid #000 !important;
+        border-bottom: none !important;
+        border-radius: 0 !important;
+        padding: 3.5px 6px !important;
+        font-size: 9px !important;
+        background: #F1F5F9 !important;
+        break-after: avoid;
       }
 
       .table-wrapper {
         overflow: visible !important;
       }
 
-      .info-side {
-        width: 185px !important;
-        border-left: 1px solid #94A3B8 !important;
-        border-top: none !important;
-        padding-left: 8px !important;
-        padding-top: 0 !important;
-        font-size: 9px !important;
-        color: #111 !important;
-      }
-
       table.tabela-modelo {
-        font-size: 8.5px !important;
+        font-size: 8.2px !important;
       }
 
       table.tabela-modelo th,
       table.tabela-modelo td {
-        padding: 2.5px 3px !important;
-        border-color: #000 !important;
+        padding: 2.5px 3.5px !important;
+        border: 1px solid #000 !important;
       }
 
       table.tabela-modelo tr {
@@ -352,12 +455,22 @@
 
       .cc-footer {
         break-inside: avoid;
-        border-top-color: #000 !important;
-        font-size: 9px !important;
-        margin-top: 8px !important;
+        border: 1px solid #000 !important;
+        border-radius: 0 !important;
+        font-size: 8.5px !important;
+        padding: 5px 8px !important;
+        margin-top: 6px !important;
+      }
+
+      .cc-footer-grid {
+        grid-template-columns: 1.2fr 1.6fr 0.9fr !important;
       }
 
       table.tabela-modelo th,
+      .cc-doc-code-cell,
+      .cc-stats-bar,
+      .col-max,
+      .col-min,
       .col-nc,
       .col-na,
       .col-s {
@@ -408,7 +521,7 @@
           <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
           <rect x="6" y="14" width="12" height="8"/>
         </svg>
-        <span>Imprimir</span>
+        <span>Imprimir Carta</span>
       </button>
       {% endif %}
     </div>
@@ -461,169 +574,186 @@
       {% set media = dados.media %}
       {% set desvio = dados.desvio %}
       {% set lista = dados.lista %}
+      {% set max_list = lista | map(attribute='temperatura_max') | select('number') | list %}
+      {% set min_list = lista | map(attribute='temperatura_min') | select('number') | list %}
 
       <div class="tab-pane fade {% if loop.first %}show active{% endif %}" id="mes-{{ loop.index }}" role="tabpanel">
         <div class="bloco-impressao">
-          <!-- Cabeçalho SGQ -->
-          <div class="cc-sgq-header">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Lab Mattos">
-            <div class="cc-sgq-title">
-              Sistema da Gestão de Qualidade
+          <!-- Cabeçalho SGQ Unificado -->
+          <table class="cc-doc-header">
+            <tr>
+              <td class="cc-doc-logo">
+                <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Lab Mattos">
+              </td>
+              <td class="cc-doc-title-cell">
+                <div class="cc-doc-sgq-sub">Sistema da Gestão de Qualidade</div>
+                <h1 class="cc-doc-main-title">Carta Controle de Temperatura</h1>
+              </td>
+              <td class="cc-doc-code-cell">
+                <strong>MM-05-AT-483</strong>
+                <div>Revisão: 03 &nbsp;|&nbsp; Unidade: {{ termometro.unidade or 'RJ' }}</div>
+                <div>Período: {{ mes_ano }}</div>
+              </td>
+            </tr>
+          </table>
+
+          <!-- Metadados do equipamento em faixa horizontal (sem espremer a tabela) -->
+          <div class="cc-meta-strip">
+            <div class="cc-meta-item">
+              <div class="cc-meta-lbl">Unidade</div>
+              <div class="cc-meta-val">{{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</div>
+            </div>
+            <div class="cc-meta-item">
+              <div class="cc-meta-lbl">Setor</div>
+              <div class="cc-meta-val">{{ termometro.setor }}</div>
+            </div>
+            <div class="cc-meta-item">
+              <div class="cc-meta-lbl">Equipamento</div>
+              <div class="cc-meta-val">{{ termometro.equipamento }}</div>
+            </div>
+            <div class="cc-meta-item">
+              <div class="cc-meta-lbl">Especificação</div>
+              <div class="cc-meta-val">{{ termometro.especificacao or '—' }}</div>
+            </div>
+            <div class="cc-meta-item">
+              <div class="cc-meta-lbl">Termômetro</div>
+              <div class="cc-meta-val">{{ termometro.identificacao }}</div>
+            </div>
+            <div class="cc-meta-item">
+              <div class="cc-meta-lbl">Padrão</div>
+              <div class="cc-meta-val">{{ termometro.padrao_identificacao or '—' }}</div>
             </div>
           </div>
 
-          <div class="title-header">
-            <div>
-              <div class="th-lbl">Título</div>
-              <p class="th-val">Carta Controle de Temperatura</p>
-            </div>
-            <div>
-              <div class="th-lbl">Identificação</div>
-              <p class="th-val">MM-05-AT-483</p>
-            </div>
-            <div>
-              <div class="th-lbl">Unidade</div>
-              <p class="th-val">{{ termometro.unidade or 'RJ' }}</p>
-            </div>
-            <div>
-              <div class="th-lbl">Revisão</div>
-              <p class="th-val">03</p>
-            </div>
-            <div>
-              <div class="th-lbl">Pág</div>
-              <p class="th-val">1/1</p>
-            </div>
-          </div>
-
-          <!-- Gráfico -->
+          <!-- Gráfico em largura total (Atual + Máxima + Mínima + Limites ±1S/±2S/±3S) -->
           <div class="chart-container" id="chart-wrap-{{ loop.index }}">
             <canvas id="chart-{{ loop.index }}"></canvas>
             <img id="chart-img-{{ loop.index }}" class="chart-print-img" alt="Gráfico Carta Controle {{ mes_ano }}">
             <input type="hidden" id="loaded-{{ loop.index }}" value="false">
           </div>
 
-          <!-- Tabela + Metadados -->
-          <div class="data-section">
-            <div class="table-wrapper">
-              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
-                <span class="fw-semibold text-lm-1 tabular-nums" style="font-size: 13px;">
-                  Período {{ mes_ano }} &nbsp;·&nbsp; Média {{ "%.2f"|format(media) }} °C &nbsp;·&nbsp; Desvio padrão {{ "%.4f"|format(desvio) }}
-                </span>
-                <span class="small text-lm-2 no-print tabular-nums">{{ lista|length }} registro(s)</span>
-              </div>
-
-              <table class="tabela-modelo">
-                <thead>
-                  <tr>
-                    <th>#</th>
-                    <th>Data</th>
-                    <th>Resultado (°C)</th>
-                    <th>Média</th>
-                    <th>Desvio Padrão</th>
-                    <th class="col-nc">NC Inf<br>(-3S)</th>
-                    <th class="col-na">NA Inf<br>(-2S)</th>
-                    <th class="col-s">(-1S)</th>
-                    <th class="col-s">(+1S)</th>
-                    <th class="col-na">NA Sup<br>(+2S)</th>
-                    <th class="col-nc">NC Sup<br>(+3S)</th>
-                    <th>Ação Corretiva / Obs</th>
-                    <th>Analista</th>
-                    {% if session.get('is_admin') %}
-                    <th class="no-print">Ações</th>
-                    {% endif %}
-                  </tr>
-                </thead>
-                <tbody>
-                  {% for v in lista %}
-                  <tr>
-                    <td>{{ loop.index }}</td>
-                    <td>{{ v.get_data_hora_sp().strftime('%d/%m/%Y') }}</td>
-                    <td class="fw-bold">{{ v.temperatura_atual }}</td>
-                    <td>{{ "%.2f"|format(media) }}</td>
-                    <td>{{ "%.3f"|format(desvio) }}</td>
-                    <td class="col-nc">{{ "%.2f"|format(media - 3*desvio) }}</td>
-                    <td class="col-na">{{ "%.2f"|format(media - 2*desvio) }}</td>
-                    <td class="col-s">{{ "%.2f"|format(media - 1*desvio) }}</td>
-                    <td class="col-s">{{ "%.2f"|format(media + 1*desvio) }}</td>
-                    <td class="col-na">{{ "%.2f"|format(media + 2*desvio) }}</td>
-                    <td class="col-nc">{{ "%.2f"|format(media + 3*desvio) }}</td>
-                    <td style="text-align: left; font-size: 10px;">{{ v.observacao or '' }}</td>
-                    <td>{{ v.responsavel }}</td>
-                    {% if session.get('is_admin') %}
-                    <td class="no-print text-nowrap">
-                      <a href="{{ url_for('main.editar_verificacao', id=v.id) }}"
-                         class="btn-lm-icon" style="width:24px;height:24px;" title="Editar verificação" aria-label="Editar">
-                        <svg class="lm-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M12 20h9"/>
-                          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-                        </svg>
-                      </a>
-                      <form method="POST" action="{{ url_for('main.excluir_verificacao', id=v.id) }}" class="d-inline">
-                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn-lm-icon btn-lm-icon-danger" style="width:24px;height:24px;"
-                                onclick="return confirm('Deseja excluir esta verificação?')" title="Excluir verificação" aria-label="Excluir">
-                          <svg class="lm-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
-                            <polyline points="3 6 5 6 21 6"/>
-                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
-                          </svg>
-                        </button>
-                      </form>
-                    </td>
-                    {% endif %}
-                  </tr>
-                  {% endfor %}
-
-                  {% if lista|length < 10 %}
-                    {% for i in range(10 - lista|length) %}
-                    <tr>
-                      <td>-</td><td></td><td></td><td></td><td></td>
-                      <td class="col-nc"></td><td class="col-na"></td><td class="col-s"></td>
-                      <td class="col-s"></td><td class="col-na"></td><td class="col-nc"></td>
-                      <td></td><td></td>
-                      {% if session.get('is_admin') %}<td class="no-print"></td>{% endif %}
-                    </tr>
-                    {% endfor %}
-                  {% endif %}
-                </tbody>
-              </table>
+          <!-- Barra estatística + Tabela em 100% da largura -->
+          <div class="cc-stats-bar">
+            <div class="cc-stats-items">
+              <span><strong>Período:</strong> {{ mes_ano }}</span>
+              <span><strong>Média:</strong> {{ "%.2f"|format(media) }} °C</span>
+              <span><strong>Desvio Padrão:</strong> {{ "%.4f"|format(desvio) }}</span>
+              <span><strong>Máx. do mês:</strong> {{ "%.1f °C"|format(max_list|max) if max_list else '—' }}</span>
+              <span><strong>Mín. do mês:</strong> {{ "%.1f °C"|format(min_list|min) if min_list else '—' }}</span>
             </div>
-
-            <aside class="info-side">
-              <div class="mb-2"><strong>Unidade:</strong> {{ unidades_labels.get(termometro.unidade, termometro.unidade or 'RJ') }}</div>
-              <div class="mb-2"><strong>Setor:</strong> {{ termometro.setor }}</div>
-              <div class="mb-2"><strong>Equipamento:</strong><br>{{ termometro.equipamento }}</div>
-              <div class="mb-2"><strong>Especificação:</strong><br>{{ termometro.especificacao or '—' }}</div>
-              <hr class="my-2" style="border-color: var(--lm-border);">
-              <div class="mb-2"><strong>Termômetro:</strong> {{ termometro.identificacao }}</div>
-              <div class="mb-2"><strong>Padrão:</strong> {{ termometro.padrao_identificacao or '—' }}</div>
-              <hr class="my-2" style="border-color: var(--lm-border);">
-              <div>
-                <div class="fw-semibold text-lm-1 mb-1">Legenda do gráfico</div>
-                <ul class="legend-list">
-                  <li><span style="color:#172426">●</span> Resultado</li>
-                  <li><span style="color:#EAB308">---</span> Média</li>
-                  <li><span style="color:#EF4444">―</span> Limite controle (3S)</li>
-                  <li><span style="color:#D97706">―</span> Limite alerta (2S)</li>
-                  <li><span style="color:#10B981">―</span> 1 Sigma (1S)</li>
-                </ul>
-              </div>
-            </aside>
+            <span class="text-lm-2">{{ lista|length }} registro(s)</span>
           </div>
 
-          <!-- Rodapé SGQ -->
+          <div class="table-wrapper">
+            <table class="tabela-modelo">
+              <thead>
+                <tr>
+                  <th style="width: 28px;">#</th>
+                  <th style="width: 68px;">Data</th>
+                  <th>Atual<br>(°C)</th>
+                  <th class="col-max">Máx<br>(°C)</th>
+                  <th class="col-min">Mín<br>(°C)</th>
+                  <th>Média</th>
+                  <th>DP</th>
+                  <th class="col-nc">NC Inf<br>(-3S)</th>
+                  <th class="col-na">NA Inf<br>(-2S)</th>
+                  <th class="col-s">-1S</th>
+                  <th class="col-s">+1S</th>
+                  <th class="col-na">NA Sup<br>(+2S)</th>
+                  <th class="col-nc">NC Sup<br>(+3S)</th>
+                  <th style="min-width: 110px;">Ação Corretiva / Obs</th>
+                  <th style="min-width: 85px;">Analista</th>
+                  {% if session.get('is_admin') %}
+                  <th class="no-print" style="width: 64px;">Ações</th>
+                  {% endif %}
+                </tr>
+              </thead>
+              <tbody>
+                {% set nc_inf = media - 3*desvio %}
+                {% set nc_sup = media + 3*desvio %}
+                {% for v in lista %}
+                {% set fora_controle = (desvio > 0) and (v.temperatura_atual is not none) and (v.temperatura_atual < nc_inf or v.temperatura_atual > nc_sup) %}
+                <tr>
+                  <td>{{ loop.index }}</td>
+                  <td>{{ v.get_data_hora_sp().strftime('%d/%m/%Y') }}</td>
+                  <td class="fw-bold {% if fora_controle %}val-out-of-control{% endif %}">
+                    {{ "%.1f"|format(v.temperatura_atual) if v.temperatura_atual is not none else '—' }}
+                  </td>
+                  <td class="col-max">
+                    {{ "%.1f"|format(v.temperatura_max) if v.temperatura_max is not none else '—' }}
+                  </td>
+                  <td class="col-min">
+                    {{ "%.1f"|format(v.temperatura_min) if v.temperatura_min is not none else '—' }}
+                  </td>
+                  <td>{{ "%.2f"|format(media) }}</td>
+                  <td>{{ "%.3f"|format(desvio) }}</td>
+                  <td class="col-nc">{{ "%.2f"|format(nc_inf) }}</td>
+                  <td class="col-na">{{ "%.2f"|format(media - 2*desvio) }}</td>
+                  <td class="col-s">{{ "%.2f"|format(media - 1*desvio) }}</td>
+                  <td class="col-s">{{ "%.2f"|format(media + 1*desvio) }}</td>
+                  <td class="col-na">{{ "%.2f"|format(media + 2*desvio) }}</td>
+                  <td class="col-nc">{{ "%.2f"|format(nc_sup) }}</td>
+                  <td style="text-align: left;">{{ v.observacao or 'Nenhuma' }}</td>
+                  <td>{{ v.responsavel }}</td>
+                  {% if session.get('is_admin') %}
+                  <td class="no-print text-nowrap">
+                    <a href="{{ url_for('main.editar_verificacao', id=v.id) }}"
+                       class="btn-lm-icon" style="width:24px;height:24px;" title="Editar verificação" aria-label="Editar">
+                      <svg class="lm-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 20h9"/>
+                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                      </svg>
+                    </a>
+                    <form method="POST" action="{{ url_for('main.excluir_verificacao', id=v.id) }}" class="d-inline">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn-lm-icon btn-lm-icon-danger" style="width:24px;height:24px;"
+                              onclick="return confirm('Deseja excluir esta verificação?')" title="Excluir verificação" aria-label="Excluir">
+                        <svg class="lm-icon" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true">
+                          <polyline points="3 6 5 6 21 6"/>
+                          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        </svg>
+                      </button>
+                    </form>
+                  </td>
+                  {% endif %}
+                </tr>
+                {% endfor %}
+
+                {% if lista|length < 8 %}
+                  {% for i in range(8 - lista|length) %}
+                  <tr>
+                    <td>-</td><td></td><td></td>
+                    <td class="col-max"></td><td class="col-min"></td>
+                    <td></td><td></td>
+                    <td class="col-nc"></td><td class="col-na"></td><td class="col-s"></td>
+                    <td class="col-s"></td><td class="col-na"></td><td class="col-nc"></td>
+                    <td></td><td></td>
+                    {% if session.get('is_admin') %}<td class="no-print"></td>{% endif %}
+                  </tr>
+                  {% endfor %}
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Rodapé SGQ de Análise Crítica e Assinatura -->
           <div class="cc-footer">
-            <div class="d-flex flex-wrap justify-content-between gap-3">
+            <div class="cc-footer-grid">
               <div>
                 <strong>Análise Crítica:</strong><br>
-                (&nbsp;&nbsp;) Aprovado &nbsp;&nbsp;&nbsp; (&nbsp;&nbsp;) Reprovado
+                <span style="display:inline-block;margin-top:4px;">(&nbsp;&nbsp;) Aprovado &nbsp;&nbsp;&nbsp;&nbsp; (&nbsp;&nbsp;) Reprovado</span>
               </div>
               <div>
-                <strong>Visto Gestor / Data:</strong><br>
-                ______________________________ &nbsp; ___/___/___
+                <strong>Visto do Gestor / Responsável Técnico:</strong>
+                <div class="cc-sign-line"></div>
+              </div>
+              <div>
+                <strong>Data da Análise:</strong>
+                <div class="cc-sign-line"></div>
               </div>
             </div>
-            <div class="small text-lm-2 fst-italic mt-2">
-              * Nota: O desvio padrão é calculado com base nas amostras do mês corrente.
+            <div class="text-lm-2 fst-italic mt-2" style="font-size: 9.5px;">
+              * Nota: A média e o desvio padrão são calculados a partir das temperaturas atuais registradas no mês corrente; as colunas Máx e Mín contemplam os extremos registrados em cada verificação.
             </div>
           </div>
         </div>
@@ -702,17 +832,25 @@
               plugins: {
                 legend: {
                   position: 'bottom',
-                  labels: { boxWidth: 12, font: { size: 10 } }
+                  labels: { boxWidth: 12, padding: 10, font: { size: 10, family: 'Inter, sans-serif' } }
                 },
                 title: {
                   display: true,
-                  text: `Carta Controle — ${mesAno.replace('-', '/')}`
+                  text: `Carta Controle — ${mesAno.replace('-', '/')} (Atual, Máxima e Mínima)`,
+                  font: { size: 11.5, weight: '600', family: 'Inter, sans-serif' },
+                  color: '#172426',
+                  padding: { top: 2, bottom: 6 }
                 }
               },
               scales: {
+                x: {
+                  ticks: { font: { size: 9.5 } },
+                  grid: { color: 'rgba(15, 23, 42, 0.06)' }
+                },
                 y: {
-                  title: { display: true, text: 'Temperatura (°C)' },
-                  ticks: { stepSize: 0.5 }
+                  title: { display: true, text: 'Temperatura (°C)', font: { size: 10 } },
+                  ticks: { font: { size: 9.5 } },
+                  grid: { color: 'rgba(15, 23, 42, 0.08)' }
                 }
               }
             }
